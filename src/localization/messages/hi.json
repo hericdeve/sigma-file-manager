@@ -652,7 +652,8 @@
     "moveSelectedItemsToTrash": "ट्रैश में ले जाएं",
     "deleteSelectedItemsFromDrive": "ड्राइव से हटाएँ",
     "moveCurrentDirectoryToTrash": "वर्तमान डायरेक्टरी को ट्रैश में ले जाएं",
-    "deleteCurrentDirectoryFromDrive": "वर्तमान डायरेक्टरी को ड्राइव से हटाएँ"
+    "deleteCurrentDirectoryFromDrive": "वर्तमान डायरेक्टरी को ड्राइव से हटाएँ",
+    "goToDirectory": "Go to directory"
   },
   "dialogs": {
     "homeBannerPickerDialog": {
@@ -709,6 +710,18 @@
       "noMatchingFolders": "No matching folders",
       "hints": {
         "moveHere": "move here"
+      }
+    },
+    "goToDirectoryDialog": {
+      "accessibleDescription": "Search for a folder and press Enter to open it.",
+      "placeholder": "Go to folder...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "open": "open"
       }
     }
   },

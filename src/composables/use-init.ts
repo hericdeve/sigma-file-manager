@@ -18,6 +18,7 @@ import {
 import { useGlobalShortcutsStore } from '@/stores/runtime/global-shortcuts';
 import { useTerminalsStore } from '@/stores/runtime/terminals';
 import { useBackgroundMediaStore } from '@/stores/runtime/background-media';
+import { useGoToDirectoryDialogStore } from '@/stores/runtime/go-to-directory-dialog';
 import { disableWebViewFeatures } from '@/utils/disable-web-view-features';
 import { useChangelog } from '@/modules/changelog';
 import { useAppUpdater } from '@/modules/app-updater';
@@ -98,6 +99,9 @@ export function useInit() {
         globalSearchStore.close();
       }
     });
+    shortcutsStore.registerHandler('goToDirectory', () => {
+      useGoToDirectoryDialogStore().toggle();
+    });
 
     for (const shortcut of BUILTIN_NAVIGATION_PAGE_SHORTCUTS) {
       shortcutsStore.registerHandler(shortcut.id, () => {
@@ -124,6 +128,7 @@ export function useInit() {
 
   function unregisterShortcutHandlers() {
     shortcutsStore.unregisterHandler('toggleGlobalSearch');
+    shortcutsStore.unregisterHandler('goToDirectory');
 
     for (const shortcut of BUILTIN_NAVIGATION_PAGE_SHORTCUTS) {
       shortcutsStore.unregisterHandler(shortcut.id);

@@ -10,6 +10,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import Spacer from './spacer.vue';
 import WindowActions from './window-actions.vue';
 import { GlobalSearchToolbarButton } from '@/modules/global-search';
+import GoToDirectoryToolbarButton from '@/components/go-to-directory-dialog/go-to-directory-toolbar-button.vue';
 import { LanShareReplaceDialog, LanShareToolbarButton } from '@/modules/lan-share';
 import { StatusCenterToolbarButton } from '@/modules/status-center';
 import CommandPaletteToolbarButton from '@/modules/extensions/components/command-palette-toolbar-button.vue';
@@ -50,6 +51,10 @@ const isBlurred = computed(() => {
 });
 
 const shouldShowGlobalSearchButton = computed(() => {
+  return route.name === 'home' || route.name === 'navigator';
+});
+
+const shouldShowGoToDirectoryButton = computed(() => {
   return route.name === 'home' || route.name === 'navigator';
 });
 
@@ -229,6 +234,7 @@ onBeforeUnmount(() => {
       <div class="window-toolbar-tertiary">
         <LanShareToolbarButton v-if="shouldShowNavigatorToolbarExtras" />
         <StatusCenterToolbarButton v-if="shouldShowNavigatorToolbarExtras" />
+        <GoToDirectoryToolbarButton v-if="shouldShowGoToDirectoryButton" />
         <GlobalSearchToolbarButton v-if="shouldShowGlobalSearchButton" />
       </div>
       <WindowActions v-if="shouldShowWindowActions" />

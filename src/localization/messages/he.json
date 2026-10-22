@@ -652,7 +652,8 @@
     "moveSelectedItemsToTrash": "העבר לאשפה",
     "deleteSelectedItemsFromDrive": "מחק מהכונן",
     "moveCurrentDirectoryToTrash": "העבר את התיקייה הנוכחית לאשפה",
-    "deleteCurrentDirectoryFromDrive": "מחק את התיקייה הנוכחית מהכונן"
+    "deleteCurrentDirectoryFromDrive": "מחק את התיקייה הנוכחית מהכונן",
+    "goToDirectory": "Go to directory"
   },
   "dialogs": {
     "homeBannerPickerDialog": {
@@ -709,6 +710,18 @@
       "noMatchingFolders": "No matching folders",
       "hints": {
         "moveHere": "move here"
+      }
+    },
+    "goToDirectoryDialog": {
+      "accessibleDescription": "Search for a folder and press Enter to open it.",
+      "placeholder": "Go to folder...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "open": "open"
       }
     }
   },

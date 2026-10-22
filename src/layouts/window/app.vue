@@ -17,6 +17,7 @@ import ExtensionEmbed from '@/modules/extensions/components/extension-embed.vue'
 import CommandPalette from '@/modules/extensions/components/command-palette.vue';
 import ExtensionModalsContainer from '@/modules/extensions/components/extension-modals-container.vue';
 import MoveToDialog from '@/components/move-to-dialog/move-to-dialog.vue';
+import GoToDirectoryDialog from '@/components/go-to-directory-dialog/go-to-directory-dialog.vue';
 
 const userSettingsStore = useUserSettingsStore();
 const { activeEmbedPageId, visitedEmbedPages } = useEmbedPages();
@@ -33,6 +34,7 @@ const { activeEmbedPageId, visitedEmbedPages } = useEmbedPages();
     <ExtensionDialog />
     <CommandPalette />
     <MoveToDialog />
+    <GoToDirectoryDialog />
     <ExtensionModalsContainer />
     <TooltipProvider :delay-duration="userSettingsStore.userSettings.tooltipDelayMs">
       <NavSidebar />

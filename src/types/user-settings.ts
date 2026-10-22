@@ -141,7 +141,8 @@ export type ShortcutId
     | 'reloadCurrentDirectory'
     | 'uiZoomIncrease'
     | 'uiZoomDecrease'
-    | 'toggleFullscreen';
+    | 'toggleFullscreen'
+    | 'goToDirectory';
 
 export type UserShortcuts = Partial<Record<ShortcutId, UserShortcutStoredValue>>;
 

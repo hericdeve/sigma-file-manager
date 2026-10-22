@@ -652,7 +652,8 @@
     "moveSelectedItemsToTrash": "Գցել աղբարկղ",
     "deleteSelectedItemsFromDrive": "Ջնջել սկավառակից",
     "moveCurrentDirectoryToTrash": "Ընթացիկ պանակը գցել աղբարկղ",
-    "deleteCurrentDirectoryFromDrive": "Ջնջել ընթացիկ պանակը սկավառակից"
+    "deleteCurrentDirectoryFromDrive": "Ջնջել ընթացիկ պանակը սկավառակից",
+    "goToDirectory": "Go to directory"
   },
   "dialogs": {
     "homeBannerPickerDialog": {
@@ -709,6 +710,18 @@
       "noMatchingFolders": "No matching folders",
       "hints": {
         "moveHere": "move here"
+      }
+    },
+    "goToDirectoryDialog": {
+      "accessibleDescription": "Search for a folder and press Enter to open it.",
+      "placeholder": "Go to folder...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "open": "open"
       }
     }
   },

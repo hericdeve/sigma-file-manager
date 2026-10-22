@@ -652,7 +652,8 @@
     "deleteSelectedItemsFromDrive": "Удалить с диска",
     "moveCurrentDirectoryToTrash": "Переместить текущий каталог в корзину",
     "deleteCurrentDirectoryFromDrive": "Удалить текущий каталог с диска",
-    "toggleCommandPalette": "Открыть / закрыть палитру команд"
+    "toggleCommandPalette": "Открыть / закрыть палитру команд",
+    "goToDirectory": "Go to directory"
   },
   "dialogs": {
     "userDirectoryEditorDialog": {
@@ -709,6 +710,18 @@
       "noMatchingFolders": "No matching folders",
       "hints": {
         "moveHere": "move here"
+      }
+    },
+    "goToDirectoryDialog": {
+      "accessibleDescription": "Search for a folder and press Enter to open it.",
+      "placeholder": "Go to folder...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "open": "open"
       }
     }
   },

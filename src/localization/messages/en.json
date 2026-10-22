@@ -617,6 +617,7 @@
     "switchToPreviousTab": "Switch to previous tab",
     "toggleAddressBar": "Open address editor with the current path",
     "openEntry": "Open address editor",
+    "goToDirectory": "Go to directory",
     "copyCurrentDirectoryPathToClipboard": "Copy current directory path to clipboard",
     "openCopiedPath": "Open copied path",
     "openNewTab": "Open new tab",
@@ -698,6 +699,18 @@
       "noMatchingFolders": "No matching folders",
       "hints": {
         "moveHere": "move here"
+      }
+    },
+    "goToDirectoryDialog": {
+      "accessibleDescription": "Search for a folder and press Enter to open it.",
+      "placeholder": "Go to folder...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "open": "open"
       }
     },
     "shortcutEditorDialog": {

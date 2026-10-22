@@ -623,7 +623,8 @@
     "deleteSelectedItemsFromDrive": "Vom Laufwerk löschen",
     "moveCurrentDirectoryToTrash": "Aktuelles Verzeichnis in den Papierkorb verschieben",
     "deleteCurrentDirectoryFromDrive": "Aktuelles Verzeichnis vom Laufwerk löschen",
-    "toggleCommandPalette": "Open / close command palette"
+    "toggleCommandPalette": "Open / close command palette",
+    "goToDirectory": "Go to directory"
   },
   "dialogs": {
     "userDirectoryEditorDialog": {
@@ -680,6 +681,18 @@
       "noMatchingFolders": "No matching folders",
       "hints": {
         "moveHere": "move here"
+      }
+    },
+    "goToDirectoryDialog": {
+      "accessibleDescription": "Search for a folder and press Enter to open it.",
+      "placeholder": "Go to folder...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "open": "open"
       }
     }
   },

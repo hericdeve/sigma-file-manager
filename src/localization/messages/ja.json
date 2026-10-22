@@ -623,7 +623,8 @@
     "deleteSelectedItemsFromDrive": "ドライブから削除",
     "moveCurrentDirectoryToTrash": "現在のディレクトリをゴミ箱に移動",
     "deleteCurrentDirectoryFromDrive": "現在のディレクトリをドライブから削除",
-    "toggleCommandPalette": "コマンドパレットを開く/閉じる"
+    "toggleCommandPalette": "コマンドパレットを開く/閉じる",
+    "goToDirectory": "Go to directory"
   },
   "dialogs": {
     "userDirectoryEditorDialog": {
@@ -680,6 +681,18 @@
       "noMatchingFolders": "No matching folders",
       "hints": {
         "moveHere": "move here"
+      }
+    },
+    "goToDirectoryDialog": {
+      "accessibleDescription": "Search for a folder and press Enter to open it.",
+      "placeholder": "Go to folder...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "open": "open"
       }
     }
   },

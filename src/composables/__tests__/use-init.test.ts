@@ -244,6 +244,15 @@ vi.mock('@/stores/runtime/background-media', () => ({
   }),
 }));
 
+vi.mock('@/stores/runtime/go-to-directory-dialog', () => ({
+  useGoToDirectoryDialogStore: () => ({
+    toggle: vi.fn(),
+    open: vi.fn(),
+    close: vi.fn(),
+    isOpen: false,
+  }),
+}));
+
 vi.mock('@/stores/runtime/extensions', () => ({
   useExtensionsStore: () => ({
     init: extensionsInitMock,

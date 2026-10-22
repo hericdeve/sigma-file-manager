@@ -191,6 +191,19 @@ const DEFAULT_SHORTCUTS: ShortcutDefinition[] = [
     },
     isReadOnly: false,
   },
+  {
+    id: 'goToDirectory',
+    labelKey: 'shortcuts.goToDirectory',
+    defaultKeys: {
+      ctrl: true,
+      key: 'g',
+    },
+    scope: 'global',
+    conditions: {
+      dialogIsOpened: false,
+    },
+    isReadOnly: false,
+  },
   ...BUILTIN_NAVIGATION_PAGE_SHORTCUTS.map((shortcut): ShortcutDefinition => ({
     id: shortcut.id,
     labelKey: shortcut.labelKey,
