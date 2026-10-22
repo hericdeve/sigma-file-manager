@@ -24,6 +24,11 @@ const CONTEXT_MENU_ITEMS: ContextMenuItemConfig[] = [
     entryTypes: ['file', 'directory'],
   },
   {
+    action: 'move-to',
+    selectionTypes: ['single', 'multiple'],
+    entryTypes: ['file', 'directory'],
+  },
+  {
     action: 'link',
     selectionTypes: ['single', 'multiple'],
     entryTypes: ['file', 'directory'],

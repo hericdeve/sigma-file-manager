@@ -664,6 +664,19 @@
       "description": "این عمل {count} مورد را از رایانه شما برای همیشه حذف می‌کند.",
       "confirm": "تنها در صورت تأیید کنید که می‌دانید این کار قابل بازگشت نیست.",
       "delete": "حذف"
+    },
+    "moveToDialog": {
+      "accessibleDescription": "Search for a destination folder and press Enter to move the selected items there.",
+      "placeholderSingle": "Move \"{name}\" to...",
+      "placeholderMultiple": "Move {count} items to...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "moveHere": "move here"
+      }
     }
   },
   "notifications": {
@@ -947,7 +960,8 @@
       "openInNewTab": "باز کردن در برگه جدید",
       "addToFavorites": "افزودن به موردعلاقه‌ها",
       "removeFromFavorites": "حذف از موردعلاقه‌ها",
-      "createLink": "ایجاد پیوند"
+      "createLink": "ایجاد پیوند",
+      "moveTo": "Move to..."
     },
     "linkTypes": {
       "symlink": "پیوند نمادین",

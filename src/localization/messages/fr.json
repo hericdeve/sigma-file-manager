@@ -668,6 +668,19 @@
       "description": "Cette opération supprimera définitivement {count} éléments de votre ordinateur.",
       "confirm": "Confirmez uniquement si vous comprenez que cette action est irréversible.",
       "delete": "Supprimer"
+    },
+    "moveToDialog": {
+      "accessibleDescription": "Search for a destination folder and press Enter to move the selected items there.",
+      "placeholderSingle": "Move \"{name}\" to...",
+      "placeholderMultiple": "Move {count} items to...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "moveHere": "move here"
+      }
     }
   },
   "notifications": {
@@ -953,7 +966,8 @@
       "openInNewTab": "Ouvrir dans un nouvel onglet",
       "addToFavorites": "Ajouter aux favoris",
       "removeFromFavorites": "Retirer des favoris",
-      "createLink": "Créer un lien"
+      "createLink": "Créer un lien",
+      "moveTo": "Move to..."
     },
     "linkTypes": {
       "symlink": "Lien symbolique",

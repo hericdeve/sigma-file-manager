@@ -59,8 +59,9 @@ pub struct GlobalSearchQueryOptions {
     pub exact_match: bool,
     pub typo_tolerance: bool,
     pub min_score_threshold: Option<f32>,
+    #[serde(default)]
+    pub match_path: bool,
 }
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GlobalSearchResultEntry {
     pub name: String,

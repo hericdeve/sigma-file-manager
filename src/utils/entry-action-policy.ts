@@ -13,6 +13,7 @@ const VIRTUAL_LOCATION_BLOCKED_ACTIONS = new Set<ContextMenuAction>([
   'rename',
   'copy',
   'cut',
+  'move-to',
   'link',
   'paste',
   'delete',
@@ -27,6 +28,7 @@ const VIRTUAL_LOCATION_BLOCKED_ACTIONS = new Set<ContextMenuAction>([
 const SYSTEM_MOUNT_ROOT_BLOCKED_ACTIONS = new Set<ContextMenuAction>([
   'rename',
   'cut',
+  'move-to',
   'link',
   'delete',
   'delete-permanently',

@@ -697,6 +697,19 @@
       "description": "פעולה זו תמחק לצמיתות {count} פריטים מהמחשב שלך.",
       "confirm": "אשר, אם אתה מבין שלא ניתן לבטל פעולה זו.",
       "delete": "מחק"
+    },
+    "moveToDialog": {
+      "accessibleDescription": "Search for a destination folder and press Enter to move the selected items there.",
+      "placeholderSingle": "Move \"{name}\" to...",
+      "placeholderMultiple": "Move {count} items to...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "moveHere": "move here"
+      }
     }
   },
   "notifications": {
@@ -983,7 +996,8 @@
       "share": "שתף ברשת המקומית",
       "openInNewTab": "פתח בלשונית חדשה",
       "addToFavorites": "הוסף למועדפים",
-      "removeFromFavorites": "הסר מהמועדפים"
+      "removeFromFavorites": "הסר מהמועדפים",
+      "moveTo": "Move to..."
     },
     "linkTypes": {
       "symlink": "קישור סימבולי",

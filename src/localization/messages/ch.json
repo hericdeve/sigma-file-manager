@@ -668,6 +668,19 @@
       "description": "此操作将永久性地从您的计算机中删除 {count} 个项目。",
       "confirm": "如果您了解此操作无法撤消，请确认。",
       "delete": "删除"
+    },
+    "moveToDialog": {
+      "accessibleDescription": "Search for a destination folder and press Enter to move the selected items there.",
+      "placeholderSingle": "Move \"{name}\" to...",
+      "placeholderMultiple": "Move {count} items to...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "moveHere": "move here"
+      }
     }
   },
   "notifications": {
@@ -951,7 +964,8 @@
       "openInNewTab": "在新标签页中打开",
       "addToFavorites": "添加到收藏",
       "removeFromFavorites": "从收藏中移除",
-      "createLink": "创建链接"
+      "createLink": "创建链接",
+      "moveTo": "Move to..."
     },
     "linkTypes": {
       "symlink": "符号链接",

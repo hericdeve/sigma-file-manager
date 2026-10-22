@@ -697,6 +697,19 @@
       "description": "Այս գործողությունը ձեր համակարգչից անվերադարձ կջնջի {count} իր։",
       "confirm": "Հաստատեք, եթե հասկանում եք, որ սա հետադարձել հնարավոր չէ։",
       "delete": "Ջնջել"
+    },
+    "moveToDialog": {
+      "accessibleDescription": "Search for a destination folder and press Enter to move the selected items there.",
+      "placeholderSingle": "Move \"{name}\" to...",
+      "placeholderMultiple": "Move {count} items to...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "moveHere": "move here"
+      }
     }
   },
   "notifications": {
@@ -983,7 +996,8 @@
       "share": "Կիսվել LAN-ի միջոցով",
       "openInNewTab": "Բացել նոր թաբում",
       "addToFavorites": "Ավելացնել սիրվածներին",
-      "removeFromFavorites": "Ջնջել սիրվածներից"
+      "removeFromFavorites": "Ջնջել սիրվածներից",
+      "moveTo": "Move to..."
     },
     "linkTypes": {
       "symlink": "Սիմվոլիկ հղում",

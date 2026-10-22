@@ -668,6 +668,19 @@
       "description": "Esta operación eliminará permanentemente {count} elementos de tu equipo.",
       "confirm": "Confirma solo si entiendes que esta acción no se puede deshacer.",
       "delete": "Eliminar"
+    },
+    "moveToDialog": {
+      "accessibleDescription": "Search for a destination folder and press Enter to move the selected items there.",
+      "placeholderSingle": "Move \"{name}\" to...",
+      "placeholderMultiple": "Move {count} items to...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "moveHere": "move here"
+      }
     }
   },
   "notifications": {
@@ -953,7 +966,8 @@
       "openInNewTab": "Abrir en nueva pestaña",
       "addToFavorites": "Añadir a favoritos",
       "removeFromFavorites": "Quitar de favoritos",
-      "createLink": "Crear enlace"
+      "createLink": "Crear enlace",
+      "moveTo": "Move to..."
     },
     "linkTypes": {
       "symlink": "Enlace simbólico",

@@ -13,6 +13,7 @@ import {
   CopyIcon,
   LinkIcon,
   FolderInputIcon,
+  FolderOutputIcon,
   ClipboardPasteIcon,
   Trash2Icon,
   ShredderIcon,
@@ -365,6 +366,14 @@ function handleCreateLink(linkKind: LinkCreationKind) {
     v-if="!hasVirtualLocationSelection"
     :selected-entries="selectedEntries"
   />
+  <component
+    :is="menuItemComponent"
+    v-if="isActionVisible('move-to')"
+    @select="emitAction('move-to')"
+  >
+    <FolderOutputIcon :size="16" />
+    <span>{{ t('fileBrowser.actions.moveTo') }}</span>
+  </component>
   <component
     :is="menuItemComponent"
     v-if="isActionVisible('quick-view')"

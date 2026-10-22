@@ -697,6 +697,19 @@
       "description": "यह ऑपरेशन आपके कंप्यूटर से {count} आइटम को स्थायी रूप से हटा देगा।",
       "confirm": "पुष्टि करें, यदि आप समझते हैं कि इसे पूर्ववत नहीं किया जा सकता है।",
       "delete": "मिटाना"
+    },
+    "moveToDialog": {
+      "accessibleDescription": "Search for a destination folder and press Enter to move the selected items there.",
+      "placeholderSingle": "Move \"{name}\" to...",
+      "placeholderMultiple": "Move {count} items to...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "moveHere": "move here"
+      }
     }
   },
   "notifications": {
@@ -981,7 +994,8 @@
       "openInNewTab": "वेब टेब में खोलें",
       "addToFavorites": "पसंदीदा में जोड़े",
       "removeFromFavorites": "पसंदीदा से हटाएँ",
-      "createLink": "लिंक बनाएं"
+      "createLink": "लिंक बनाएं",
+      "moveTo": "Move to..."
     },
     "linkTypes": {
       "symlink": "प्रतीकात्मक लिंक",

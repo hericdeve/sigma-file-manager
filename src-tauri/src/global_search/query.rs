@@ -14,7 +14,9 @@ use tantivy::Term;
 
 use super::ignore::{builtin_ignored_paths, get_drive_root, normalize_case, IgnoredPathMatcher};
 use super::index::{index_dir, open_or_create_index};
-use super::scoring::{calculate_similarity_score, get_min_score_for_query_length};
+use super::scoring::{
+    calculate_path_similarity_score, calculate_similarity_score, get_min_score_for_query_length,
+};
 use super::state::{GlobalSearchIndexFields, GLOBAL_SEARCH_STATE};
 use super::types::{GlobalSearchQueryOptions, GlobalSearchResultEntry};
 
@@ -34,23 +36,57 @@ pub(super) fn build_query(
     }
 
     let words = split_query_tokens(&normalized);
-
-    let max_distance = if options.typo_tolerance { 2 } else { 1 };
-
     let mut subqueries: Vec<(tantivy::query::Occur, Box<dyn Query>)> = Vec::new();
 
     for word in &words {
         let term = Term::from_field_text(fields.name, word);
-        let fuzzy = FuzzyTermQuery::new(term, max_distance, true);
-        subqueries.push((Occur::Should, Box::new(fuzzy)));
+        let distance = if !options.typo_tolerance || word.len() <= 2 {
+            0
+        } else if word.len() <= 4 {
+            1
+        } else {
+            2
+        };
+
+        if distance == 0 {
+            subqueries.push((
+                Occur::Should,
+                Box::new(TermQuery::new(term, IndexRecordOption::Basic)),
+            ));
+        } else {
+            let fuzzy = FuzzyTermQuery::new(term, distance, true);
+            subqueries.push((Occur::Should, Box::new(fuzzy)));
+        }
+
+        if options.match_path {
+            let path_term = Term::from_field_text(fields.path, word);
+            subqueries.push((
+                Occur::Should,
+                Box::new(TermQuery::new(path_term, IndexRecordOption::Basic)),
+            ));
+        }
     }
 
     let whitespace_words: Vec<&str> = normalized.split_whitespace().collect();
     for word in whitespace_words {
         if word.contains('.') || word.contains('_') || word.contains('-') {
             let term = Term::from_field_text(fields.name, word);
-            let fuzzy = FuzzyTermQuery::new(term, max_distance, true);
-            subqueries.push((Occur::Should, Box::new(fuzzy)));
+            let distance = if !options.typo_tolerance || word.len() <= 2 {
+                0
+            } else if word.len() <= 4 {
+                1
+            } else {
+                2
+            };
+            if distance == 0 {
+                subqueries.push((
+                    Occur::Should,
+                    Box::new(TermQuery::new(term, IndexRecordOption::Basic)),
+                ));
+            } else {
+                let fuzzy = FuzzyTermQuery::new(term, distance, true);
+                subqueries.push((Occur::Should, Box::new(fuzzy)));
+            }
         }
     }
 
@@ -89,7 +125,12 @@ fn build_exact_match_query(
 fn split_query_tokens(value: &str) -> Vec<String> {
     value
         .split(|character: char| {
-            character.is_whitespace() || character == '.' || character == '_' || character == '-'
+            character.is_whitespace()
+                || character == '.'
+                || character == '_'
+                || character == '-'
+                || character == '/'
+                || character == '\\'
         })
         .filter(|segment| !segment.is_empty())
         .map(|segment| segment.to_string())
@@ -201,9 +242,13 @@ fn global_search_query_blocking(
         .collect();
     let internal_ignored_matcher = IgnoredPathMatcher::new(&internal_ignored);
 
-    let min_score = options
-        .min_score_threshold
-        .unwrap_or_else(|| get_min_score_for_query_length(normalized_query.len()));
+    let min_score = if options.match_path {
+        options.min_score_threshold.unwrap_or(0.5)
+    } else {
+        options
+            .min_score_threshold
+            .unwrap_or_else(|| get_min_score_for_query_length(normalized_query.len()))
+    };
 
     let results: Vec<GlobalSearchResultEntry> = top_docs
         .par_iter()
@@ -228,7 +273,11 @@ fn global_search_query_blocking(
                 return None;
             }
 
-            let name_score = calculate_similarity_score(&normalized_query, &name_value);
+            let name_score = if options.match_path {
+                calculate_path_similarity_score(&normalized_query, &name_value, &path_value)
+            } else {
+                calculate_similarity_score(&normalized_query, &name_value)
+            };
 
             if name_score < min_score {
                 return None;
@@ -329,7 +378,11 @@ fn global_search_query_paths_blocking(
     options: GlobalSearchQueryOptions,
 ) -> Result<Vec<GlobalSearchResultEntry>, String> {
     let normalized_query = normalize_case(&query);
-    let min_score = get_min_score_for_query_length(normalized_query.len());
+    let min_score = if options.match_path {
+        options.min_score_threshold.unwrap_or(0.5)
+    } else {
+        get_min_score_for_query_length(normalized_query.len())
+    };
 
     let all_searchable_paths: Vec<PathBuf> = paths
         .par_iter()
@@ -365,7 +418,11 @@ fn global_search_query_paths_blocking(
                 return None;
             }
 
-            let name_score = calculate_similarity_score(&normalized_query, &name);
+            let name_score = if options.match_path {
+                calculate_path_similarity_score(&normalized_query, &name, &path.to_string_lossy())
+            } else {
+                calculate_similarity_score(&normalized_query, &name)
+            };
 
             if name_score < min_score {
                 return None;
@@ -441,6 +498,7 @@ mod tests {
             exact_match,
             typo_tolerance: true,
             min_score_threshold: Some(0.0),
+            match_path: false,
         }
     }
 
@@ -511,5 +569,63 @@ mod tests {
             "exile missing",
             "Exile by Aleksey Hoffman.jpg"
         ));
+    }
+
+    #[test]
+    fn match_path_finds_subfolder_with_hierarchical_query() {
+        let (schema, fields) = build_schema();
+        let index = tantivy::Index::create_in_ram(schema);
+        let mut writer = index.writer(50_000_000).unwrap();
+
+        let path = "/home/rodia/Vault/Disciplinas/Sistemas Lineares II/Recursos";
+        let name = "Recursos";
+        writer
+            .add_document(doc!(
+                fields.path => path.to_string(),
+                fields.name => name.to_string(),
+                fields.name_lower => name.to_lowercase(),
+                fields.is_file => 0u64,
+                fields.is_dir => 1u64,
+                fields.modified_time => 0u64,
+                fields.size => 0u64,
+            ))
+            .unwrap();
+
+        writer.commit().unwrap();
+
+        let reader = index.reader().unwrap();
+        let searcher = reader.searcher();
+        let options = GlobalSearchQueryOptions {
+            limit: 10,
+            include_files: false,
+            include_directories: true,
+            exact_match: false,
+            typo_tolerance: true,
+            min_score_threshold: Some(0.5),
+            match_path: true,
+        };
+        let query = build_query(&fields, "sistemas lineares II recursos", &options);
+        let top_docs = searcher
+            .search(&query, &TopDocs::with_limit(10).order_by_score())
+            .unwrap();
+
+        let matches: Vec<(String, f32)> = top_docs
+            .into_iter()
+            .filter_map(|(_score, address)| {
+                let doc: tantivy::TantivyDocument = searcher.doc(address).ok()?;
+                let p = doc.get_first(fields.path)?.as_str()?.to_string();
+                let n = doc.get_first(fields.name)?.as_str()?.to_string();
+                let s = calculate_path_similarity_score("sistemas lineares II recursos", &n, &p);
+                if s >= 0.5 {
+                    Some((p, s))
+                } else {
+                    None
+                }
+            })
+            .collect();
+
+        assert_eq!(matches.len(), 1);
+        assert_eq!(matches[0].0, path);
+        assert!(matches[0].1 > 0.9);
     }
 }

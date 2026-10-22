@@ -19,6 +19,7 @@ import { useDirSizesStore } from '@/stores/runtime/dir-sizes';
 import { useDeleteJobsStore } from '@/stores/runtime/delete-jobs';
 import { useQuickViewStore } from '@/stores/runtime/quick-view';
 import { toast, ToastStatic } from '@/components/ui/toaster';
+import { useMoveToDialogStore } from '@/stores/runtime/move-to-dialog';
 import { useLanShare } from '@/composables/use-lan-share';
 import { useCopyMoveWithConflicts } from '@/composables/use-copy-move-with-conflicts';
 import { getParentDirectory } from '@/utils/normalize-path';
@@ -41,6 +42,7 @@ export function useDirEntryActions() {
   const userStatsStore = useUserStatsStore();
   const userSettingsStore = useUserSettingsStore();
   const clipboardStore = useClipboardStore();
+  const moveToDialogStore = useMoveToDialogStore();
   const dirSizesStore = useDirSizesStore();
   const deleteJobsStore = useDeleteJobsStore();
   const quickViewStore = useQuickViewStore();
@@ -186,6 +188,35 @@ export function useDirEntryActions() {
     workspacesStore.handleDirectoryContentsChanged([destinationPath]);
     clipboardStore.discardClipboard();
     return true;
+  }
+
+  async function moveItemsTo(entries: DirEntry[], destinationPath: string): Promise<boolean> {
+    const sourcePaths = entries.map(entry => entry.path);
+    const result = await performCopyMoveWithConflicts(sourcePaths, destinationPath, 'move');
+
+    if (!result || result.cancelled) {
+      return false;
+    }
+
+    const sourceDirectoriesToRefresh = [...new Set(sourcePaths.map(path => getParentDirectory(path)))];
+    const pathsToRefresh = [destinationPath, ...sourceDirectoriesToRefresh];
+
+    if (result.copiedCount > 0) {
+      await dirSizesStore.refreshSizesAfterCopyMove(
+        entries.map(entry => ({
+          path: entry.path,
+          is_dir: entry.is_dir,
+        })),
+        destinationPath,
+        pathsToRefresh,
+      );
+    }
+
+    if (result.success || result.copiedCount > 0) {
+      workspacesStore.handleDirectoryContentsChanged(pathsToRefresh);
+    }
+
+    return result.success;
   }
 
   async function deleteItems(entries: DirEntry[], useTrash: boolean = true): Promise<boolean> {
@@ -485,6 +516,9 @@ export function useDirEntryActions() {
       case 'cut':
         cutItems(entries);
         break;
+      case 'move-to':
+        moveToDialogStore.open(entries);
+        break;
 
       case 'paste': {
         const targetDir = entries.length === 1 && !entries[0].is_file
@@ -548,6 +582,7 @@ export function useDirEntryActions() {
     cutItems,
     pasteItems,
     deleteItems,
+    moveItemsTo,
     renameItem,
     createNewItem,
     toggleFavorites,

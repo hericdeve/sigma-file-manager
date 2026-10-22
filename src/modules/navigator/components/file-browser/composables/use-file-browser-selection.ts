@@ -18,6 +18,7 @@ import { useDirSizesStore } from '@/stores/runtime/dir-sizes';
 import { useLinkMetadataStore } from '@/stores/runtime/link-metadata';
 import { useDeleteJobsStore } from '@/stores/runtime/delete-jobs';
 import { toast, ToastProgress, ToastStatic } from '@/components/ui/toaster';
+import { useMoveToDialogStore } from '@/stores/runtime/move-to-dialog';
 import { useLanShare } from '@/composables/use-lan-share';
 import { useCopyMoveWithConflicts } from '@/composables/use-copy-move-with-conflicts';
 import normalizePath, { joinPath } from '@/utils/normalize-path';
@@ -62,6 +63,7 @@ export function useFileBrowserSelection(
   const userStatsStore = useUserStatsStore();
   const userSettingsStore = useUserSettingsStore();
   const clipboardStore = useClipboardStore();
+  const moveToDialogStore = useMoveToDialogStore();
   const dirSizesStore = useDirSizesStore();
   const linkMetadataStore = useLinkMetadataStore();
   const deleteJobsStore = useDeleteJobsStore();
@@ -998,6 +1000,12 @@ export function useFileBrowserSelection(
           }).catch((error) => {
             console.error('Failed to copy path:', error);
           });
+        }
+
+        break;
+      case 'move-to':
+        if (entries.length > 0 && canPerformAction('move-to', entries)) {
+          moveToDialogStore.open(entries);
         }
 
         break;

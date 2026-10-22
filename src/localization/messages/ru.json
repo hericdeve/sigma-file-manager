@@ -697,6 +697,19 @@
       "description": "Эта операция безвозвратно удалит {count} элементов с вашего компьютера.",
       "confirm": "Подтвердите только если понимаете, что отменить это действие нельзя.",
       "delete": "Удалить"
+    },
+    "moveToDialog": {
+      "accessibleDescription": "Search for a destination folder and press Enter to move the selected items there.",
+      "placeholderSingle": "Move \"{name}\" to...",
+      "placeholderMultiple": "Move {count} items to...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "moveHere": "move here"
+      }
     }
   },
   "notifications": {
@@ -981,7 +994,8 @@
       "openInNewTab": "Открыть в новой вкладке",
       "addToFavorites": "Добавить в избранное",
       "removeFromFavorites": "Удалить из избранного",
-      "createLink": "Создать ссылку"
+      "createLink": "Создать ссылку",
+      "moveTo": "Move to..."
     },
     "linkTypes": {
       "symlink": "Символическая ссылка",

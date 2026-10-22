@@ -687,6 +687,19 @@
       "renameItem": "Rename item",
       "newName": "New name"
     },
+    "moveToDialog": {
+      "accessibleDescription": "Search for a destination folder and press Enter to move the selected items there.",
+      "placeholderSingle": "Move \"{name}\" to...",
+      "placeholderMultiple": "Move {count} items to...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "moveHere": "move here"
+      }
+    },
     "shortcutEditorDialog": {
       "shortcut": "Shortcut",
       "pressDesiredKeyCombination": "Press desired key combination and then press ENTER"
@@ -970,6 +983,7 @@
       "rename": "Rename",
       "copy": "Copy",
       "move": "Move",
+      "moveTo": "Move to...",
       "createLink": "Create link",
       "paste": "Paste",
       "pasteToPane1": "Paste to pane 1",

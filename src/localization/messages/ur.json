@@ -697,6 +697,19 @@
       "description": "یہ کارروائی آپ کے کمپیوٹر سے {count} اشیاء مستقل حذف کر دے گی۔",
       "confirm": "تصدیق کریں اگر سمجھتے ہیں کہ یہ واپس نہیں ہو سکتا۔",
       "delete": "حذف کریں"
+    },
+    "moveToDialog": {
+      "accessibleDescription": "Search for a destination folder and press Enter to move the selected items there.",
+      "placeholderSingle": "Move \"{name}\" to...",
+      "placeholderMultiple": "Move {count} items to...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "moveHere": "move here"
+      }
     }
   },
   "notifications": {
@@ -981,7 +994,8 @@
       "openInNewTab": "نئے ٹیب میں",
       "addToFavorites": "پسندیدہ میں",
       "removeFromFavorites": "پسندیدہ سے",
-      "createLink": "لنک بنائیں"
+      "createLink": "لنک بنائیں",
+      "moveTo": "Move to..."
     },
     "linkTypes": {
       "symlink": "علامتی لنک",

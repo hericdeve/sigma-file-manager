@@ -668,6 +668,19 @@
       "description": "Esta operação excluirá permanentemente {count} itens do seu computador.",
       "confirm": "Confirme, se você entende isso não pode ser desfeito.",
       "delete": "Excluir"
+    },
+    "moveToDialog": {
+      "accessibleDescription": "Search for a destination folder and press Enter to move the selected items there.",
+      "placeholderSingle": "Move \"{name}\" to...",
+      "placeholderMultiple": "Move {count} items to...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "moveHere": "move here"
+      }
     }
   },
   "notifications": {
@@ -950,7 +963,8 @@
       "openInNewTab": "Abrir em nova aba",
       "addToFavorites": "Adicionar aos favoritos",
       "removeFromFavorites": "Remover dos favoritos",
-      "createLink": "Criar link"
+      "createLink": "Criar link",
+      "moveTo": "Move to..."
     },
     "linkTypes": {
       "symlink": "Link simbólico",

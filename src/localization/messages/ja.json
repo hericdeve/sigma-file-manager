@@ -668,6 +668,19 @@
       "description": "この操作はコンピューターから {count} 個のアイテムを完全に削除します。",
       "confirm": "この操作は取り消せません。本当に削除しますか？",
       "delete": "削除"
+    },
+    "moveToDialog": {
+      "accessibleDescription": "Search for a destination folder and press Enter to move the selected items there.",
+      "placeholderSingle": "Move \"{name}\" to...",
+      "placeholderMultiple": "Move {count} items to...",
+      "nearbyFolders": "Nearby folders",
+      "parentFolder": "Parent folder",
+      "matches": "Matches",
+      "indexedFolders": "Indexed folders",
+      "noMatchingFolders": "No matching folders",
+      "hints": {
+        "moveHere": "move here"
+      }
     }
   },
   "notifications": {
@@ -951,7 +964,8 @@
       "openInNewTab": "新しいタブで開く",
       "addToFavorites": "お気に入りに追加",
       "removeFromFavorites": "お気に入りから削除",
-      "createLink": "リンクを作成"
+      "createLink": "リンクを作成",
+      "moveTo": "Move to..."
     },
     "linkTypes": {
       "symlink": "シンボリックリンク",

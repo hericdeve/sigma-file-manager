@@ -37,6 +37,7 @@ describe('isContextMenuActionVisible', () => {
     expect(isContextMenuActionVisible('rename', entries, { platform: 'windows' })).toBe(false);
     expect(isContextMenuActionVisible('copy', entries, { platform: 'windows' })).toBe(false);
     expect(isContextMenuActionVisible('cut', entries, { platform: 'windows' })).toBe(false);
+    expect(isContextMenuActionVisible('move-to', entries, { platform: 'windows' })).toBe(false);
     expect(isContextMenuActionVisible('paste', entries, { platform: 'windows' })).toBe(false);
     expect(isContextMenuActionVisible('delete', entries, { platform: 'windows' })).toBe(false);
     expect(isContextMenuActionVisible('delete-permanently', entries, { platform: 'windows' })).toBe(false);
@@ -55,6 +56,7 @@ describe('isContextMenuActionVisible', () => {
 
     expect(isContextMenuActionVisible('rename', entries, { platform: 'windows' })).toBe(false);
     expect(isContextMenuActionVisible('cut', entries, { platform: 'windows' })).toBe(false);
+    expect(isContextMenuActionVisible('move-to', entries, { platform: 'windows' })).toBe(false);
     expect(isContextMenuActionVisible('delete', entries, { platform: 'windows' })).toBe(false);
     expect(isContextMenuActionVisible('delete-permanently', entries, { platform: 'windows' })).toBe(false);
   });
@@ -100,5 +102,20 @@ describe('isContextMenuActionVisible', () => {
     const entries = [createDirectoryEntry('D:/')];
 
     expect(isContextMenuActionVisible('disconnect', entries, { platform: 'windows' })).toBe(false);
+  });
+
+  it('controls move-to action visibility based on path and platform', () => {
+    const normalFile = [{
+      ...createDirectoryEntry('/home/user/document.txt'),
+      is_file: true,
+      is_dir: false,
+    }];
+    expect(isContextMenuActionVisible('move-to', normalFile, { platform: 'linux' })).toBe(true);
+
+    const virtualLocation = [createDirectoryEntry(LOCATIONS_VIRTUAL_PATH)];
+    expect(isContextMenuActionVisible('move-to', virtualLocation, { platform: 'linux' })).toBe(false);
+
+    const driveRoot = [createDirectoryEntry('C:/')];
+    expect(isContextMenuActionVisible('move-to', driveRoot, { platform: 'windows' })).toBe(false);
   });
 });

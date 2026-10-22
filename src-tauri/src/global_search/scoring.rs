@@ -128,3 +128,153 @@ pub(super) fn get_min_score_for_query_length(query_len: usize) -> f32 {
         _ => 0.5,
     }
 }
+
+pub(super) fn calculate_path_similarity_score(query: &str, name: &str, path: &str) -> f32 {
+    let query_lower = query.to_lowercase();
+    let name_lower = name.to_lowercase();
+    let path_lower = path.replace('\\', "/").to_lowercase();
+
+    if name_lower == query_lower || path_lower == query_lower {
+        return 1.0;
+    }
+
+    if name_lower.starts_with(&query_lower) {
+        return 0.95 + (query_lower.len() as f32 / name_lower.len() as f32) * 0.05;
+    }
+
+    if path_lower.ends_with(&query_lower) {
+        return 0.92;
+    }
+
+    let query_tokens: Vec<&str> = query_lower
+        .split(|c: char| c.is_whitespace() || c == '/' || c == '\\' || c == '.' || c == '_' || c == '-')
+        .filter(|segment| !segment.is_empty())
+        .collect();
+
+    if query_tokens.is_empty() {
+        return 0.0;
+    }
+
+    let name_tokens: Vec<&str> = name_lower
+        .split(|c: char| c.is_whitespace() || c == '.' || c == '_' || c == '-')
+        .filter(|segment| !segment.is_empty())
+        .collect();
+
+    let path_tokens: Vec<&str> = path_lower
+        .split(|c: char| c.is_whitespace() || c == '/' || c == '\\' || c == '.' || c == '_' || c == '-')
+        .filter(|segment| !segment.is_empty())
+        .collect();
+
+    let mut matched_count = 0;
+    let mut total_score = 0.0f32;
+
+    for query_token in &query_tokens {
+        let mut best_token_score = 0.0f32;
+        let mut matched_in_leaf = false;
+
+        for name_token in &name_tokens {
+            if *name_token == *query_token {
+                best_token_score = 1.0;
+                matched_in_leaf = true;
+                break;
+            } else if name_token.starts_with(query_token) {
+                best_token_score = best_token_score.max(0.9);
+                matched_in_leaf = true;
+            } else if name_token.contains(query_token) {
+                best_token_score = best_token_score.max(0.8);
+                matched_in_leaf = true;
+            } else {
+                let query_chars: Vec<char> = query_token.chars().collect();
+                let name_chars: Vec<char> = name_token.chars().collect();
+                if !query_chars.is_empty() && !name_chars.is_empty() {
+                    let distance = levenshtein_distance(&query_chars, &name_chars);
+                    let max_len = query_chars.len().max(name_chars.len());
+                    if distance <= 2 && max_len > 0 {
+                        let similarity = 1.0 - (distance as f32 / max_len as f32);
+                        if similarity * 0.7 > best_token_score {
+                            best_token_score = similarity * 0.7;
+                            matched_in_leaf = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        if !matched_in_leaf {
+            for path_token in &path_tokens {
+                if *path_token == *query_token {
+                    best_token_score = best_token_score.max(0.85);
+                    break;
+                } else if path_token.starts_with(query_token) {
+                    best_token_score = best_token_score.max(0.75);
+                } else if path_token.contains(query_token) {
+                    best_token_score = best_token_score.max(0.65);
+                }
+            }
+        }
+
+        if best_token_score > 0.5 {
+            matched_count += 1;
+        }
+        total_score += best_token_score;
+    }
+
+    let match_ratio = matched_count as f32 / query_tokens.len() as f32;
+    let avg_token_score = total_score / query_tokens.len() as f32;
+
+    if match_ratio >= 1.0 {
+        return 0.80 + (avg_token_score * 0.20);
+    }
+
+    if match_ratio >= 0.5 {
+        return 0.50 + (match_ratio * 0.25) + (avg_token_score * 0.15);
+    }
+
+    let name_chars: Vec<char> = name_lower.chars().collect();
+    let query_chars: Vec<char> = query_lower.chars().collect();
+    if !query_chars.is_empty() && !name_chars.is_empty() {
+        let distance = levenshtein_distance(&query_chars, &name_chars);
+        let max_len = query_chars.len().max(name_chars.len()) as f32;
+        let similarity = 1.0 - (distance as f32 / max_len);
+        return (similarity * 0.5).max(0.0);
+    }
+
+    0.0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn path_similarity_matches_ancestors_and_leaf_together() {
+        let query = "sistemas lineares II recursos";
+        let name = "Recursos";
+        let path = "/home/rodia/Vault/Disciplinas/Sistemas Lineares II/Recursos";
+
+        let score = calculate_path_similarity_score(query, name, path);
+        assert!(score > 0.90, "Expected score > 0.90, got {score}");
+    }
+
+    #[test]
+    fn path_similarity_ranks_target_subfolder_above_unrelated_subfolders() {
+        let query = "sistemas lineares recursos";
+        let target_path = "/home/rodia/Vault/Disciplinas/Sistemas Lineares II/Recursos";
+        let other_path = "/home/rodia/Vault/Disciplinas/Eletrônica II/Recursos";
+
+        let target_score = calculate_path_similarity_score(query, "Recursos", target_path);
+        let other_score = calculate_path_similarity_score(query, "Recursos", other_path);
+
+        assert!(target_score > other_score, "Target {target_score} should exceed other {other_score}");
+        assert!(other_score < 0.75, "Unrelated folder should not get top score");
+    }
+
+    #[test]
+    fn path_similarity_handles_slashes_in_query() {
+        let query = "Sistemas/Recursos";
+        let path = "/home/rodia/Vault/Disciplinas/Sistemas Lineares II/Recursos";
+
+        let score = calculate_path_similarity_score(query, "Recursos", path);
+        assert!(score > 0.85, "Expected score > 0.85, got {score}");
+    }
+}
