@@ -1,5 +1,9 @@
 import { globalIgnores } from 'eslint/config';
-import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript';
+import { configureVueProject, defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript';
+
+configureVueProject({
+  rootDir: './src',
+});
 import pluginVue from 'eslint-plugin-vue';
 import pluginVitest from '@vitest/eslint-plugin';
 import pluginStylistic from '@stylistic/eslint-plugin';
@@ -9,7 +13,7 @@ import pluginVueI18n from '@intlify/eslint-plugin-vue-i18n';
 export default defineConfigWithVueTs(
   globalIgnores([
     '**/dist/**', '**/dist-ssr/**', '**/coverage/**', '**/e2e-webdriver/**', 'src-tauri/**',
-    'flatpak/shared-modules/', 'flatpak/.build/', 'flatpak/.repo/', 'flatpak/.deb-input/', 'flatpak/output/', '.flatpak-builder/',
+    'flatpak/**', 'flatpak/.**', '**/flatpak/**', '**/.flatpak-builder/**',
   ]),
   pluginVue.configs['flat/strongly-recommended'],
   vueTsConfigs.recommended,

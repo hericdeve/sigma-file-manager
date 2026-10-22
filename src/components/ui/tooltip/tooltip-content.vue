@@ -42,8 +42,7 @@ const forwarded = useForwardPropsEmits(props, emits);
   border: 1px solid hsl(var(--border));
   border-radius: var(--radius-md);
   animation: sigma-ui-tooltip-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
-  backdrop-filter: blur(var(--backdrop-filter-blur));
-  background-color: hsl(var(--popover));
+  background-color: hsl(var(--background));
   box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
   color: hsl(var(--popover-foreground));
   font-size: 0.875rem;
@@ -66,7 +65,7 @@ const forwarded = useForwardPropsEmits(props, emits);
 }
 
 .sigma-ui-tooltip-content[data-state="closed"] {
-  animation: sigma-ui-tooltip-out 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: none;
 }
 
 @keyframes sigma-ui-tooltip-in {
@@ -78,18 +77,6 @@ const forwarded = useForwardPropsEmits(props, emits);
   to {
     opacity: 1;
     transform: scale(1);
-  }
-}
-
-@keyframes sigma-ui-tooltip-out {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  to {
-    opacity: 0;
-    transform: scale(0.95);
   }
 }
 

@@ -158,6 +158,7 @@ function getDriveIcon(drive: {
         <Tooltip
           v-if="isDashboardPage(item) && quickAccessOnHover"
           :open="quickAccessTooltipOpen"
+          :disable-hoverable-content="false"
           @update:open="handleQuickAccessTooltipOpenChange"
         >
           <TooltipTrigger as-child>
