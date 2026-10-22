@@ -32,6 +32,7 @@ const route = useRoute();
 const appWindow = getCurrentWindow();
 const appWindowStore = useAppWindowStore();
 const platformStore = usePlatformStore();
+void platformStore.init();
 
 const shouldShowWindowActions = computed(() => {
   return platformStore.shouldShowClientDecorations;

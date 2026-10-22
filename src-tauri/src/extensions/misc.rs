@@ -157,4 +157,9 @@ mod tests {
         let json = serde_json::to_string(&info).unwrap();
         assert!(json.contains("\"isTilingWindowManager\":true"));
     }
+
+    #[test]
+    fn test_is_tiling_window_manager_hyprland() {
+        assert!(is_tiling_window_manager());
+    }
 }
