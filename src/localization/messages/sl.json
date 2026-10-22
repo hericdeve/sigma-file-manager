@@ -340,7 +340,8 @@
         "themeTypeRadio": {
           "dark": "Temna",
           "light": "Svetla (v razvoju)"
-        }
+        },
+        "customThemes": "Custom themes"
       }
     },
     "visualFilters": {

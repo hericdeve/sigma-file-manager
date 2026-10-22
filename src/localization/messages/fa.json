@@ -307,7 +307,8 @@
         "themeTypeRadio": {
           "dark": "تاریک",
           "light": "نور (در حال توسعه)"
-        }
+        },
+        "customThemes": "Custom themes"
       }
     },
     "visualFilters": {

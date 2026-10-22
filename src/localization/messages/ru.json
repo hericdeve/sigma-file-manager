@@ -340,7 +340,8 @@
         "themeTypeRadio": {
           "dark": "Темная",
           "light": "Светлая (в разработке)"
-        }
+        },
+        "customThemes": "Custom themes"
       }
     },
     "visualFilters": {

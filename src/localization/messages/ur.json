@@ -340,7 +340,8 @@
         "themeTypeRadio": {
           "dark": "ڈارک",
           "light": "لائٹ (ترقی میں)"
-        }
+        },
+        "customThemes": "Custom themes"
       }
     },
     "visualFilters": {

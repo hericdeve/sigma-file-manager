@@ -11,6 +11,7 @@ import {
   normalizeThemeSelection,
 } from '@/modules/themes/registry';
 import { useExtensionsStorageStore } from '@/stores/storage/extensions';
+import { useCustomThemesStore } from '@/stores/storage/custom-themes';
 import { useUserSettingsStore } from '@/stores/storage/user-settings';
 import type { Theme } from '@/types/user-settings';
 import { useI18n } from 'vue-i18n';
@@ -21,7 +22,7 @@ import type { ComboboxHighlightPayload } from '@/components/base/combobox-utils'
 type ThemeSelectOption = {
   name: string;
   value: Theme;
-  source: 'builtin' | 'extension';
+  source: 'builtin' | 'extension' | 'custom';
 };
 
 type ThemeSelectOptionGroup = {
@@ -30,11 +31,15 @@ type ThemeSelectOptionGroup = {
 };
 
 const extensionsStorageStore = useExtensionsStorageStore();
+const customThemesStore = useCustomThemesStore();
 const userSettingsStore = useUserSettingsStore();
 const { t } = useI18n();
 
 const availableThemeOptions = computed(() => {
-  return getAvailableThemeOptions(extensionsStorageStore.extensionsData.installedExtensions);
+  return getAvailableThemeOptions(
+    extensionsStorageStore.extensionsData.installedExtensions,
+    customThemesStore.customThemes,
+  );
 });
 
 const builtinThemeOptions = computed<ThemeSelectOption[]>(() => {
@@ -55,22 +60,37 @@ const builtinThemeOptions = computed<ThemeSelectOption[]>(() => {
   });
 });
 
-const extensionThemeOptions = computed<ThemeSelectOption[]>(() => {
+const customThemeOptions = computed<ThemeSelectOption[]>(() => {
   return availableThemeOptions.value.flatMap((option) => {
-    if (option.source === 'builtin') {
-      return [];
+    if (option.source === 'custom') {
+      return [{
+        name: option.title,
+        value: option.id,
+        source: option.source,
+      }];
     }
 
-    return [{
-      name: option.title,
-      value: option.id,
-      source: option.source,
-    }];
+    return [];
+  });
+});
+
+const extensionThemeOptions = computed<ThemeSelectOption[]>(() => {
+  return availableThemeOptions.value.flatMap((option) => {
+    if (option.source === 'extension') {
+      return [{
+        name: option.title,
+        value: option.id,
+        source: option.source,
+      }];
+    }
+
+    return [];
   });
 });
 
 const themeOptions = computed<ThemeSelectOption[]>(() => [
   ...builtinThemeOptions.value,
+  ...customThemeOptions.value,
   ...extensionThemeOptions.value,
 ]);
 
@@ -80,6 +100,13 @@ const themeOptionGroups = computed<ThemeSelectOptionGroup[]>(() => {
       options: builtinThemeOptions.value,
     },
   ];
+
+  if (customThemeOptions.value.length > 0) {
+    groups.push({
+      heading: t('settings.homeBannerEffects.theme.customThemes'),
+      options: customThemeOptions.value,
+    });
+  }
 
   if (extensionThemeOptions.value.length > 0) {
     groups.push({
@@ -95,6 +122,7 @@ const selectedThemeId = computed(() => {
   return normalizeThemeSelection(
     userSettingsStore.userSettings.theme,
     extensionsStorageStore.extensionsData.installedExtensions,
+    customThemesStore.customThemes,
   );
 });
 

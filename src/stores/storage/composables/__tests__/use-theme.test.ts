@@ -8,6 +8,7 @@ import {
 } from 'vitest';
 import type { InstalledExtensionData } from '@/types/extension';
 import type { Theme } from '@/types/user-settings';
+import type { CustomTheme } from '@/modules/themes/registry';
 
 const extensionsData = {
   installedExtensions: {} as Record<string, InstalledExtensionData>,
@@ -16,6 +17,16 @@ const extensionsData = {
 vi.mock('@/stores/storage/extensions', () => ({
   useExtensionsStorageStore: () => ({
     extensionsData,
+  }),
+}));
+
+const customThemes = ref<CustomTheme[]>([]);
+vi.mock('@/stores/storage/custom-themes', () => ({
+  useCustomThemesStore: () => ({
+    get customThemes() {
+      return customThemes.value;
+    },
+    init: vi.fn(),
   }),
 }));
 
@@ -95,6 +106,35 @@ describe('useTheme', () => {
     expect(currentTheme.value).toBe('dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(document.documentElement.style.getPropertyValue('--primary')).toBe('200 80% 60%');
+
+    theme.value = 'light';
+    await nextTick();
+
+    expect(currentTheme.value).toBe('light');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(document.documentElement.style.getPropertyValue('--primary')).toBe('');
+  });
+
+  it('applies custom theme variables and normalizes hex colors', async () => {
+    customThemes.value = [
+      {
+        id: 'noctalia',
+        name: 'Noctalia',
+        baseTheme: 'dark',
+        variables: {
+          '--primary': '#58a6ff',
+          '--background': '#010409',
+        },
+      },
+    ];
+
+    const theme = ref<Theme>('custom:noctalia');
+    const { currentTheme } = useTheme(theme);
+
+    expect(currentTheme.value).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.style.getPropertyValue('--primary')).toBe('212 100% 67.3%');
+    expect(document.documentElement.style.getPropertyValue('--background')).toBe('217.5 80% 2%');
 
     theme.value = 'light';
     await nextTick();

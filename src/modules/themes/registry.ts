@@ -4,6 +4,7 @@
 
 import type { InstalledExtensionData } from '@/types/extension';
 import type { BuiltinThemeId, Theme } from '@/types/user-settings';
+import { normalizeThemeVariable, resolveBaseTheme } from './color-utils';
 
 export const BUILTIN_THEME_IDS = ['dark', 'light', 'system'] as const;
 export const DEFAULT_THEME_ID: BuiltinThemeId = 'dark';
@@ -26,8 +27,25 @@ type ExtensionThemeOption = {
   baseTheme: ResolvedBuiltinThemeId;
   variables: Record<`--${string}`, string>;
 };
+export type CustomTheme = {
+  id: string;
+  name: string;
+  description?: string;
+  baseTheme?: string;
+  variables: Record<`--${string}`, string>;
+};
 
-export type ThemeOption = BuiltinThemeOption | ExtensionThemeOption;
+export type CustomThemeOption = {
+  id: Theme;
+  source: 'custom';
+  customThemeId: string;
+  title: string;
+  description?: string;
+  baseTheme: ResolvedBuiltinThemeId;
+  variables: Record<`--${string}`, string>;
+};
+
+export type ThemeOption = BuiltinThemeOption | ExtensionThemeOption | CustomThemeOption;
 
 type ParsedBuiltinThemeId = {
   source: 'builtin';
@@ -39,14 +57,23 @@ type ParsedExtensionThemeId = {
   extensionId: string;
   themeId: string;
 };
+type ParsedCustomThemeId = {
+  source: 'custom';
+  customThemeId: string;
+};
 
-type ParsedThemeId = ParsedBuiltinThemeId | ParsedExtensionThemeId;
+type ParsedThemeId = ParsedBuiltinThemeId | ParsedExtensionThemeId | ParsedCustomThemeId;
 
 const EXTENSION_THEME_PREFIX = 'extension:';
 const EXTENSION_THEME_ID_PATTERN = /^[a-z0-9-]+$/;
+export const CUSTOM_THEME_PREFIX = 'custom:';
 
 export function createExtensionThemeId(extensionId: string, themeId: string): Theme {
   return `${EXTENSION_THEME_PREFIX}${extensionId}:${themeId}` as Theme;
+}
+
+export function createCustomThemeId(themeId: string): Theme {
+  return `${CUSTOM_THEME_PREFIX}${themeId}` as Theme;
 }
 
 export function parseThemeId(theme: string): ParsedThemeId | null {
@@ -54,6 +81,19 @@ export function parseThemeId(theme: string): ParsedThemeId | null {
     return {
       source: 'builtin',
       builtinThemeId: theme,
+    };
+  }
+
+  if (theme.startsWith(CUSTOM_THEME_PREFIX)) {
+    const customThemeId = theme.slice(CUSTOM_THEME_PREFIX.length);
+
+    if (customThemeId.length === 0) {
+      return null;
+    }
+
+    return {
+      source: 'custom',
+      customThemeId,
     };
   }
 
@@ -133,11 +173,43 @@ export function getExtensionThemeOptions(
   });
 }
 
+export function getCustomThemeOptions(
+  customThemes?: CustomTheme[] | { value: CustomTheme[] } | null,
+): ThemeOption[] {
+  if (!customThemes) {
+    return [];
+  }
+
+  const list = Array.isArray(customThemes) ? customThemes : customThemes.value;
+  return list.map((theme: CustomTheme) => {
+    const bgVar = theme.variables['--background'] || theme.variables['--surface'];
+    const baseTheme = resolveBaseTheme(theme.baseTheme, bgVar);
+    const normalizedVariables: Record<`--${string}`, string> = {};
+
+    for (const [key, val] of Object.entries(theme.variables)) {
+      const normalizedKey = (key.startsWith('--') ? key : `--${key}`) as `--${string}`;
+      normalizedVariables[normalizedKey] = normalizeThemeVariable(val);
+    }
+
+    return {
+      id: createCustomThemeId(theme.id),
+      source: 'custom' as const,
+      customThemeId: theme.id,
+      title: theme.name,
+      description: theme.description,
+      baseTheme,
+      variables: normalizedVariables,
+    };
+  }).sort((left, right) => left.title.localeCompare(right.title));
+}
+
 export function getAvailableThemeOptions(
   installedExtensions: Record<string, InstalledExtensionData>,
+  customThemes: CustomTheme[] = [],
 ): ThemeOption[] {
   return [
     ...getBuiltinThemeOptions(),
+    ...getCustomThemeOptions(customThemes),
     ...getExtensionThemeOptions(installedExtensions),
   ];
 }
@@ -145,6 +217,7 @@ export function getAvailableThemeOptions(
 export function findThemeOption(
   theme: string,
   installedExtensions: Record<string, InstalledExtensionData>,
+  customThemes: CustomTheme[] = [],
 ): ThemeOption | undefined {
   const parsedTheme = parseThemeId(theme);
 
@@ -154,6 +227,13 @@ export function findThemeOption(
 
   if (parsedTheme.source === 'builtin') {
     return getBuiltinThemeOptions().find(option => option.id === parsedTheme.builtinThemeId);
+  }
+
+  if (parsedTheme.source === 'custom') {
+    return getCustomThemeOptions(customThemes).find((option) => {
+      return option.source === 'custom'
+        && (option.customThemeId.toLowerCase() === parsedTheme.customThemeId.toLowerCase());
+    });
   }
 
   return getExtensionThemeOptions(installedExtensions).find((option) => {
@@ -166,7 +246,8 @@ export function findThemeOption(
 export function normalizeThemeSelection(
   theme: string,
   installedExtensions: Record<string, InstalledExtensionData>,
+  customThemes: CustomTheme[] = [],
 ): Theme {
-  const selectedTheme = findThemeOption(theme, installedExtensions);
+  const selectedTheme = findThemeOption(theme, installedExtensions, customThemes);
   return (selectedTheme?.id ?? DEFAULT_THEME_ID) as Theme;
 }

@@ -9,6 +9,7 @@ mod background_sources;
 mod clipboard_source;
 mod clipboard_watcher;
 mod copy_move_job;
+mod custom_themes;
 mod default_file_manager;
 mod delete_job;
 mod dir_reader;
@@ -289,6 +290,7 @@ pub fn run() {
         )
         .invoke_handler(tauri::generate_handler![
             app_dirs::get_app_dirs,
+            custom_themes::get_custom_themes,
             configure_webview_hide_pdf_more_settings,
             get_launch_context,
             startup_storage_bootstrap::get_startup_storage_bootstrap,
@@ -468,6 +470,15 @@ fn setup_handler(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>>
     }
 
     system_tray::setup_system_tray(app.handle())?;
+    if let Ok(themes_dir) = custom_themes::themes_dir(app.handle()) {
+        if let Some(watcher) =
+            custom_themes::watcher::spawn_watcher(themes_dir, app.handle().clone())
+        {
+            app.manage(custom_themes::CustomThemesWatcher(std::sync::Mutex::new(
+                watcher,
+            )));
+        }
+    }
     startup_storage_bootstrap::migrate_legacy_user_storage_filenames(app.handle());
     // The migration can rewrite the user's real default-file-manager registry
     // integration, which lives outside the app folders, so isolated e2e runs skip it.

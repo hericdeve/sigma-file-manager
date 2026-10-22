@@ -340,7 +340,8 @@
         "themeTypeRadio": {
           "dark": "כהה",
           "light": "בהיר (בפיתוח)"
-        }
+        },
+        "customThemes": "Custom themes"
       }
     },
     "visualFilters": {

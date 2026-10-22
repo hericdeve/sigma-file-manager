@@ -340,7 +340,8 @@
         "themeTypeRadio": {
           "dark": "अँधेरा",
           "light": "प्रकाश (विकास में)"
-        }
+        },
+        "customThemes": "Custom themes"
       }
     },
     "visualFilters": {

@@ -311,7 +311,8 @@
         "themeTypeRadio": {
           "dark": "暗い",
           "light": "ライト（開発中）"
-        }
+        },
+        "customThemes": "Custom themes"
       }
     },
     "visualFilters": {

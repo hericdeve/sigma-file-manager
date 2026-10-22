@@ -311,7 +311,8 @@
         "themeTypeRadio": {
           "dark": "Tối",
           "light": "Ánh sáng (đang phát triển)"
-        }
+        },
+        "customThemes": "Custom themes"
       }
     },
     "visualFilters": {

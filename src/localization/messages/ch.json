@@ -311,7 +311,8 @@
         "themeTypeRadio": {
           "dark": "暗色",
           "light": "亮色（开发中）"
-        }
+        },
+        "customThemes": "Custom themes"
       }
     },
     "visualFilters": {

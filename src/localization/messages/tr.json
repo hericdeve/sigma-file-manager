@@ -311,7 +311,8 @@
         "themeTypeRadio": {
           "dark": "Karanlık",
           "light": "Hafif (geliştirme aşamasında)"
-        }
+        },
+        "customThemes": "Custom themes"
       }
     },
     "visualFilters": {

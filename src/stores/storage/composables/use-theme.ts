@@ -3,12 +3,12 @@
 // Copyright © 2021 - present Aleksey Hoffman. All rights reserved.
 
 import {
-  ref, computed, type Ref, type ComputedRef, watchEffect,
+  ref, computed, type Ref, type ComputedRef, watch, watchEffect,
 } from 'vue';
 import type { Theme } from '@/types/user-settings';
 import { findThemeOption, parseThemeId } from '@/modules/themes/registry';
 import { useExtensionsStorageStore } from '@/stores/storage/extensions';
-
+import { useCustomThemesStore } from '@/stores/storage/custom-themes';
 export type ThemeTransitionOrigin = {
   x: number;
   y: number;
@@ -32,6 +32,7 @@ export function useTheme(
   transitionsEnabledRef?: Ref<boolean> | ComputedRef<boolean>,
 ) {
   const extensionsStorageStore = useExtensionsStorageStore();
+  const customThemesStore = useCustomThemesStore();
   const currentTheme = ref<'light' | 'dark'>('dark');
   const isDark = computed(() => currentTheme.value === 'dark');
   const appliedThemeVariables = new Set<string>();
@@ -157,6 +158,7 @@ export function useTheme(
     const themeOption = findThemeOption(
       theme,
       extensionsStorageStore.extensionsData.installedExtensions,
+      customThemesStore.customThemes,
     );
 
     if (!themeOption || themeOption.source === 'builtin') {
@@ -177,8 +179,8 @@ export function useTheme(
     }
   }
 
-  function setTheme(theme: Theme) {
-    if ((transitionsEnabledRef?.value ?? true) && hasAppliedTheme && theme !== appliedTheme) {
+  function setTheme(theme: Theme, force = false) {
+    if ((transitionsEnabledRef?.value ?? true) && hasAppliedTheme && (theme !== appliedTheme || force)) {
       runThemeTransition(() => applyTheme(theme));
     }
     else {
@@ -207,6 +209,7 @@ export function useTheme(
   }
 
   function init() {
+    void customThemesStore.init();
     setTheme(themeSettingRef.value);
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     mediaQuery.addEventListener('change', handleSystemThemeChange);
@@ -215,6 +218,18 @@ export function useTheme(
   watchEffect(() => {
     setTheme(themeSettingRef.value);
   });
+
+  watch(
+    () => customThemesStore.customThemes,
+    () => {
+      const parsed = parseThemeId(themeSettingRef.value);
+
+      if (parsed?.source === 'custom') {
+        setTheme(themeSettingRef.value, true);
+      }
+    },
+    { deep: true },
+  );
 
   init();
 

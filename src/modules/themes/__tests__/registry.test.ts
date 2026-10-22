@@ -5,10 +5,12 @@
 import { describe, expect, it } from 'vitest';
 import type { InstalledExtensionData } from '@/types/extension';
 import {
+  createCustomThemeId,
   createExtensionThemeId,
   getAvailableThemeOptions,
   normalizeThemeSelection,
   parseThemeId,
+  type CustomTheme,
 } from '@/modules/themes/registry';
 
 function createInstalledExtensionData(
@@ -95,5 +97,59 @@ describe('theme registry', () => {
       extensionId: 'test.palette',
       themeId: 'midnight',
     });
+  });
+
+  it('includes custom themes in available themes', () => {
+    const customThemes: CustomTheme[] = [
+      {
+        id: 'noctalia',
+        name: 'Noctalia',
+        baseTheme: 'dark',
+        variables: {
+          '--background': '#010409',
+          '--primary': '#58a6ff',
+        },
+      },
+    ];
+
+    const availableThemes = getAvailableThemeOptions({}, customThemes);
+    expect(availableThemes.map(theme => theme.id)).toEqual([
+      'dark',
+      'light',
+      'system',
+      'custom:noctalia',
+    ]);
+
+    const customOption = availableThemes.find(theme => theme.id === 'custom:noctalia');
+    expect(customOption).toMatchObject({
+      source: 'custom',
+      title: 'Noctalia',
+      baseTheme: 'dark',
+      variables: {
+        '--primary': '212 100% 67.3%',
+      },
+    });
+  });
+
+  it('parses custom theme ids', () => {
+    expect(parseThemeId(createCustomThemeId('noctalia'))).toEqual({
+      source: 'custom',
+      customThemeId: 'noctalia',
+    });
+  });
+
+  it('normalizes custom theme selection correctly', () => {
+    const customThemes: CustomTheme[] = [
+      {
+        id: 'noctalia',
+        name: 'Noctalia',
+        variables: {
+          '--background': '#010409',
+        },
+      },
+    ];
+
+    expect(normalizeThemeSelection('custom:noctalia', {}, customThemes)).toBe('custom:noctalia');
+    expect(normalizeThemeSelection('custom:missing', {}, customThemes)).toBe('dark');
   });
 });

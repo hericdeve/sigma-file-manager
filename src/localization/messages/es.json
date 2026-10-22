@@ -311,7 +311,8 @@
         "themeTypeRadio": {
           "dark": "Oscuro",
           "light": "Luz (en desarrollo)"
-        }
+        },
+        "customThemes": "Custom themes"
       }
     },
     "visualFilters": {

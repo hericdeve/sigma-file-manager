@@ -246,7 +246,7 @@ export type LocalizationLanguage = {
 };
 
 export type BuiltinThemeId = 'light' | 'dark' | 'system';
-export type Theme = BuiltinThemeId | `extension:${string}:${string}`;
+export type Theme = BuiltinThemeId | `extension:${string}:${string}` | `custom:${string}`;
 export type NavigatorIconTheme = string;
 
 export type DateTime = {

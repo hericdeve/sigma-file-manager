@@ -340,7 +340,8 @@
         "themeTypeRadio": {
           "dark": "Մութ",
           "light": "Լուսավոր"
-        }
+        },
+        "customThemes": "Custom themes"
       }
     },
     "visualFilters": {

@@ -336,6 +336,7 @@
     "homeBannerEffects": {
       "theme": {
         "title": "Theme",
+        "customThemes": "Custom themes",
         "extensionThemes": "Extension themes",
         "themeTypeRadio": {
           "dark": "Dark",
