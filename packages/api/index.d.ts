@@ -614,6 +614,7 @@ export interface PlatformInfo {
   isWindows: boolean;
   isMacos: boolean;
   isLinux: boolean;
+  isTilingWindowManager?: boolean;
 }
 
 export interface SigmaExtensionAPI {

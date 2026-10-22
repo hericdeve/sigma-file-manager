@@ -30,9 +30,11 @@ pub struct ExtensionOperationResult {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PlatformInfo {
     pub os: String,
     pub arch: String,
+    pub is_tiling_window_manager: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

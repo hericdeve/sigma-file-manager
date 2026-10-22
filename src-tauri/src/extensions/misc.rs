@@ -73,6 +73,60 @@ pub async fn rename_part_files_to_ts(directory: String) -> Result<u32, String> {
     Ok(renamed_count)
 }
 
+#[cfg(target_os = "linux")]
+pub fn is_tiling_window_manager() -> bool {
+    if let Ok(val) = std::env::var("SFM_CLIENT_DECORATIONS") {
+        if val == "0" || val.eq_ignore_ascii_case("false") {
+            return true;
+        }
+        if val == "1" || val.eq_ignore_ascii_case("true") {
+            return false;
+        }
+    }
+
+    if std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_some()
+        || std::env::var_os("SWAYSOCK").is_some()
+        || std::env::var_os("I3SOCK").is_some()
+    {
+        return true;
+    }
+
+    let desktop = std::env::var("XDG_CURRENT_DESKTOP")
+        .or_else(|_| std::env::var("DESKTOP_SESSION"))
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+
+    for wm in [
+        "hyprland",
+        "sway",
+        "i3",
+        "river",
+        "bspwm",
+        "dwm",
+        "xmonad",
+        "awesome",
+        "qtile",
+        "herbstluftwm",
+        "niri",
+    ] {
+        if desktop.contains(wm) {
+            return true;
+        }
+    }
+
+    false
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn is_tiling_window_manager() -> bool {
+    if let Ok(val) = std::env::var("SFM_CLIENT_DECORATIONS") {
+        if val == "0" || val.eq_ignore_ascii_case("false") {
+            return true;
+        }
+    }
+    false
+}
+
 pub fn get_platform_info() -> PlatformInfo {
     let os = std::env::consts::OS;
 
@@ -85,5 +139,22 @@ pub fn get_platform_info() -> PlatformInfo {
     PlatformInfo {
         os: os.to_string(),
         arch: arch.to_string(),
+        is_tiling_window_manager: is_tiling_window_manager(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_platform_info_serialization() {
+        let info = PlatformInfo {
+            os: "linux".to_string(),
+            arch: "x64".to_string(),
+            is_tiling_window_manager: true,
+        };
+        let json = serde_json::to_string(&info).unwrap();
+        assert!(json.contains("\"isTilingWindowManager\":true"));
     }
 }

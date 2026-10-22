@@ -30,7 +30,7 @@ const AUXILIARY_WINDOW_OPTIONS: Record<AuxiliaryWindowLabel, ConstructorParamete
     minHeight: 200,
     resizable: true,
     fullscreen: false,
-    decorations: true,
+    decorations: false,
     shadow: true,
     visible: false,
   },

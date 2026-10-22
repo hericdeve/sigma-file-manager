@@ -17,9 +17,9 @@ export function canUseDefaultFileManager(
 
 export const usePlatformStore = defineStore('platform', () => {
   const currentPlatform = ref<Platform | null>(null);
+  const isTilingWindowManager = ref(false);
   const appUpdatesManagedExternally = ref(false);
   const supportsDefaultFileManager = ref(false);
-
   const isWindows = computed(() => currentPlatform.value === 'windows');
   const isMacOS = computed(() => currentPlatform.value === 'macos');
   const isLinux = computed(() => currentPlatform.value === 'linux');
@@ -27,10 +27,12 @@ export const usePlatformStore = defineStore('platform', () => {
   const isMicrosoftStoreInstallation = computed(
     () => isWindows.value && appUpdatesManagedExternally.value,
   );
+  const shouldShowClientDecorations = computed(() => !isTilingWindowManager.value);
 
   async function init() {
     const platformInfo = await initSharedPlatformInfo();
     currentPlatform.value = platformInfo.os;
+    isTilingWindowManager.value = platformInfo.isTilingWindowManager ?? false;
 
     try {
       appUpdatesManagedExternally.value = await invoke<boolean>('app_updates_managed_externally');
@@ -59,6 +61,8 @@ export const usePlatformStore = defineStore('platform', () => {
     isLinux,
     isUnix,
     isMicrosoftStoreInstallation,
+    isTilingWindowManager,
+    shouldShowClientDecorations,
     supportsDefaultFileManager,
     init,
   };

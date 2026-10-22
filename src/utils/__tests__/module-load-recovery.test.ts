@@ -111,10 +111,10 @@ describe('module load recovery', () => {
       configurable: true,
       value: { reload: reloadMock },
     });
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    const storageProto = Object.getPrototypeOf(sessionStorage);
+    vi.spyOn(storageProto, 'setItem').mockImplementation(() => {
       throw new Error('Storage unavailable');
     });
-
     recoverFromModuleLoadFailure();
 
     expect(reloadMock).not.toHaveBeenCalled();

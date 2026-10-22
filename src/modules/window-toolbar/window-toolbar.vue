@@ -16,6 +16,7 @@ import CommandPaletteToolbarButton from '@/modules/extensions/components/command
 import { ProgressiveBlur, type ProgressiveBlurLayer } from '@/components/ui/progressive-blur';
 import { clearDocumentTextSelection } from '@/utils/document-selection';
 import { useAppWindowStore } from '@/stores/runtime/app-window';
+import { usePlatformStore } from '@/stores/runtime/platform';
 
 interface ToolbarDragSession {
   pointerId: number;
@@ -30,7 +31,11 @@ const WINDOW_DRAG_EXCLUDED_SELECTOR = '.tab-bar';
 const route = useRoute();
 const appWindow = getCurrentWindow();
 const appWindowStore = useAppWindowStore();
+const platformStore = usePlatformStore();
 
+const shouldShowWindowActions = computed(() => {
+  return platformStore.shouldShowClientDecorations;
+});
 let toolbarDragSession: ToolbarDragSession | null = null;
 let shouldSuppressNextToolbarClick = false;
 let toolbarClickSuppressionTimeout: number | undefined;
@@ -208,6 +213,9 @@ onBeforeUnmount(() => {
     />
     <div
       class="window-toolbar-action-layer"
+      :class="{
+        'window-toolbar-action-layer--no-window-actions': !shouldShowWindowActions,
+      }"
       @click.capture="handleToolbarClick"
       @pointerdown.capture="handleToolbarPointerDown"
     >
@@ -222,7 +230,7 @@ onBeforeUnmount(() => {
         <StatusCenterToolbarButton v-if="shouldShowNavigatorToolbarExtras" />
         <GlobalSearchToolbarButton v-if="shouldShowGlobalSearchButton" />
       </div>
-      <WindowActions />
+      <WindowActions v-if="shouldShowWindowActions" />
     </div>
   </div>
 </template>
@@ -316,6 +324,10 @@ onBeforeUnmount(() => {
   gap: 8px;
   inset-inline-start: 0;
   padding-inline-start: 4px;
+}
+
+.window-toolbar-action-layer--no-window-actions {
+  padding-inline-end: 8px;
 }
 
 .window-toolbar-action-layer :deep(*) {

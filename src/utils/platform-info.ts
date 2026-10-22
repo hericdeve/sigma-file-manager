@@ -8,7 +8,7 @@ import type { PlatformInfo, PlatformOS } from '@/types/extension';
 let platformInfo: PlatformInfo | null = null;
 let platformInfoPromise: Promise<PlatformInfo> | null = null;
 
-function toPlatformInfo(os: PlatformOS, arch: string): PlatformInfo {
+function toPlatformInfo(os: PlatformOS, arch: string, isTilingWindowManager = false): PlatformInfo {
   return {
     os,
     arch,
@@ -16,6 +16,7 @@ function toPlatformInfo(os: PlatformOS, arch: string): PlatformInfo {
     isWindows: os === 'windows',
     isMacos: os === 'macos',
     isLinux: os === 'linux',
+    isTilingWindowManager,
   };
 }
 
@@ -34,8 +35,13 @@ export async function initPlatformInfo(): Promise<PlatformInfo> {
         const info = await invoke<{
           os: PlatformOS;
           arch: string;
+          isTilingWindowManager?: boolean;
         }>('get_platform_info');
-        const resolvedPlatformInfo = toPlatformInfo(info.os, info.arch);
+        const resolvedPlatformInfo = toPlatformInfo(
+          info.os,
+          info.arch,
+          info.isTilingWindowManager ?? false,
+        );
         platformInfo = resolvedPlatformInfo;
         return resolvedPlatformInfo;
       }
