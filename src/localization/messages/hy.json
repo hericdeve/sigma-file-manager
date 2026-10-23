@@ -654,7 +654,8 @@
     "deleteSelectedItemsFromDrive": "Ջնջել սկավառակից",
     "moveCurrentDirectoryToTrash": "Ընթացիկ պանակը գցել աղբարկղ",
     "deleteCurrentDirectoryFromDrive": "Ջնջել ընթացիկ պանակը սկավառակից",
-    "goToDirectory": "Go to directory"
+    "goToDirectory": "Go to directory",
+    "toggleHiddenFiles": "Toggle hidden files"
   },
   "dialogs": {
     "homeBannerPickerDialog": {

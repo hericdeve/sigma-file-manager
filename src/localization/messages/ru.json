@@ -654,7 +654,8 @@
     "moveCurrentDirectoryToTrash": "Переместить текущий каталог в корзину",
     "deleteCurrentDirectoryFromDrive": "Удалить текущий каталог с диска",
     "toggleCommandPalette": "Открыть / закрыть палитру команд",
-    "goToDirectory": "Go to directory"
+    "goToDirectory": "Go to directory",
+    "toggleHiddenFiles": "Toggle hidden files"
   },
   "dialogs": {
     "userDirectoryEditorDialog": {

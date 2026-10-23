@@ -220,6 +220,27 @@ describe('shortcuts store', () => {
     expect(printEvent.defaultPrevented).toBe(true);
   });
 
+  it('matches default toggleHiddenFiles shortcut Ctrl+H', async () => {
+    const shortcutsStore = useShortcutsStore();
+    const toggleHiddenFilesHandler = vi.fn();
+
+    shortcutsStore.registerHandler('toggleHiddenFiles', toggleHiddenFilesHandler);
+
+    expect(shortcutsStore.getShortcutLabel('toggleHiddenFiles')).toBe('Ctrl+H');
+
+    const event = new KeyboardEvent('keydown', {
+      key: 'h',
+      code: 'KeyH',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+
+    await expect(shortcutsStore.handleKeydown(event)).resolves.toBe(true);
+    expect(toggleHiddenFilesHandler).toHaveBeenCalledTimes(1);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
   it('matches mouse shortcuts for page history navigation when assigned', async () => {
     const shortcutsStore = useShortcutsStore();
     const navigatePageBackHandler = vi.fn();

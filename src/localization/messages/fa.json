@@ -621,7 +621,8 @@
     "moveCurrentDirectoryToTrash": "انتقال فهرست فعلی به سطل زباله",
     "deleteCurrentDirectoryFromDrive": "حذف فهرست فعلی از درایو",
     "toggleCommandPalette": "Open / close command palette",
-    "goToDirectory": "Go to directory"
+    "goToDirectory": "Go to directory",
+    "toggleHiddenFiles": "Toggle hidden files"
   },
   "dialogs": {
     "userDirectoryEditorDialog": {

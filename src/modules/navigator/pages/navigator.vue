@@ -291,12 +291,22 @@ const canUseFolderSettingsForActivePath = computed(() => {
 
 const {
   activePath: folderSettingsActivePath,
+  applied: appliedFolderSettings,
   canUseFolderSettings,
+  hasFolderSettings,
+  persistForScope,
   resolveForPath,
 } = useNavigatorFolderSettings(
   () => activeFolderSettingsPath.value,
   () => canUseFolderSettingsForActivePath.value,
 );
+
+function handleToggleHiddenFilesShortcut() {
+  const nextValue = !appliedFolderSettings.value.showHiddenFiles;
+  const scope = hasFolderSettings.value ? 'folder' : 'global';
+  void persistForScope(scope, { showHiddenFiles: nextValue });
+  return true;
+}
 
 function getLayoutForPath(path: string | undefined): 'list' | 'grid' {
   return resolveForPath(path).layout;
@@ -1177,6 +1187,7 @@ function registerShortcutHandlers() {
     if (globalSearchStore.isOpen) return false;
     handleToggleSplitView();
   });
+  shortcutsStore.registerHandler('toggleHiddenFiles', handleToggleHiddenFilesShortcut);
 }
 
 watch(isInfoPanelVisibilityAnimating, (isAnimating, wasAnimating) => {

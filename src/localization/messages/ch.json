@@ -625,7 +625,8 @@
     "moveCurrentDirectoryToTrash": "将当前目录移至垃圾箱",
     "deleteCurrentDirectoryFromDrive": "从驱动器中删除当前目录",
     "toggleCommandPalette": "Open / close command palette",
-    "goToDirectory": "Go to directory"
+    "goToDirectory": "Go to directory",
+    "toggleHiddenFiles": "Toggle hidden files"
   },
   "dialogs": {
     "userDirectoryEditorDialog": {

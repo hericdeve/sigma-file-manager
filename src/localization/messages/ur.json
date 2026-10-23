@@ -654,7 +654,8 @@
     "deleteSelectedItemsFromDrive": "ڈرائیو سے حذف کریں",
     "moveCurrentDirectoryToTrash": "موجودہ ڈائریکٹری کو ری سائیکل بن میں بھیجیں",
     "deleteCurrentDirectoryFromDrive": "موجودہ ڈائریکٹری کو ڈرائیو سے حذف کریں",
-    "goToDirectory": "Go to directory"
+    "goToDirectory": "Go to directory",
+    "toggleHiddenFiles": "Toggle hidden files"
   },
   "dialogs": {
     "homeBannerPickerDialog": {

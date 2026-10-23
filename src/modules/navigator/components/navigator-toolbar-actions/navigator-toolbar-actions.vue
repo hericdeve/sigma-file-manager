@@ -296,6 +296,9 @@ function handleSettingsScopeChange(value: string | number) {
                           class="navigator-settings-menu__item-icon"
                         />
                         <span class="navigator-settings-menu__item-label">{{ t('filter.showHiddenItems') }}</span>
+                        <ContextMenuShortcut v-if="shortcutsStore.getShortcutLabel('toggleHiddenFiles')">
+                          {{ shortcutsStore.getShortcutLabel('toggleHiddenFiles') }}
+                        </ContextMenuShortcut>
                       </div>
                       <Switch
                         class="navigator-settings-menu__switch"

@@ -654,7 +654,8 @@
     "deleteSelectedItemsFromDrive": "ड्राइव से हटाएँ",
     "moveCurrentDirectoryToTrash": "वर्तमान डायरेक्टरी को ट्रैश में ले जाएं",
     "deleteCurrentDirectoryFromDrive": "वर्तमान डायरेक्टरी को ड्राइव से हटाएँ",
-    "goToDirectory": "Go to directory"
+    "goToDirectory": "Go to directory",
+    "toggleHiddenFiles": "Toggle hidden files"
   },
   "dialogs": {
     "homeBannerPickerDialog": {

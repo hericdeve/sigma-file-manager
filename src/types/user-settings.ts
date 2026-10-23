@@ -105,6 +105,7 @@ export type ShortcutId
     | 'toggleAddressBar'
     | 'openEntry'
     | 'toggleSplitView'
+    | 'toggleHiddenFiles'
     | 'createNewFile'
     | 'createNewDirectory'
     | 'copyCurrentDirectoryPath'

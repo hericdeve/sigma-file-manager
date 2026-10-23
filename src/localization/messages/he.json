@@ -654,7 +654,8 @@
     "deleteSelectedItemsFromDrive": "מחק מהכונן",
     "moveCurrentDirectoryToTrash": "העבר את התיקייה הנוכחית לאשפה",
     "deleteCurrentDirectoryFromDrive": "מחק את התיקייה הנוכחית מהכונן",
-    "goToDirectory": "Go to directory"
+    "goToDirectory": "Go to directory",
+    "toggleHiddenFiles": "Toggle hidden files"
   },
   "dialogs": {
     "homeBannerPickerDialog": {
