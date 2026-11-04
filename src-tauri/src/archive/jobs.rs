@@ -13,8 +13,9 @@ use tokio::sync::mpsc::UnboundedSender;
 
 use crate::utils::normalize_path;
 
-use super::compress::{create_zip_from_sources_with_sink, unique_zip_destination};
-use super::extract::extract_zip_to_directory_with_sink;
+use super::compress::{create_archive_from_sources_with_sink, unique_archive_destination};
+use super::extract::extract_archive_to_directory_with_sink;
+use super::format::ArchiveFormat;
 
 pub const ARCHIVE_JOB_CANCELLED: &str = "__ARCHIVE_JOB_CANCELLED__";
 pub const ARCHIVE_ERROR_DESTINATION_INSIDE_SELECTED_FOLDER: &str =
@@ -42,6 +43,7 @@ pub enum ArchiveJobRequest {
     },
     Compress {
         source_paths: Vec<String>,
+        #[serde(alias = "destinationPath")]
         destination_zip_path: String,
     },
 }
@@ -115,7 +117,7 @@ fn run_archive_job_blocking(
             let encoding_label = encoding.as_deref();
             std::fs::create_dir_all(&destination)
                 .map_err(|error| format!("Failed to create destination: {}", error))?;
-            extract_zip_to_directory_with_sink(
+            extract_archive_to_directory_with_sink(
                 &archive,
                 &destination,
                 password_bytes,
@@ -135,7 +137,7 @@ fn run_archive_job_blocking(
             let Some(parent) = archive.parent() else {
                 return Err("Invalid archive path".to_string());
             };
-            let Some(stem) = archive.file_stem() else {
+            let Some(stem) = ArchiveFormat::stem_from_path(&archive) else {
                 return Err("Invalid archive name".to_string());
             };
             let destination = parent.join(stem);
@@ -147,7 +149,7 @@ fn run_archive_job_blocking(
             }
             std::fs::create_dir_all(&destination)
                 .map_err(|error| format!("Failed to create folder: {}", error))?;
-            extract_zip_to_directory_with_sink(
+            extract_archive_to_directory_with_sink(
                 &archive,
                 &destination,
                 password_bytes,
@@ -165,8 +167,8 @@ fn run_archive_job_blocking(
                 .map(|path| PathBuf::from(normalize_path(&path)))
                 .collect();
             let destination = PathBuf::from(normalize_path(&destination_zip_path));
-            let destination = unique_zip_destination(&destination);
-            create_zip_from_sources_with_sink(&sources, &destination, Some(sink))?;
+            let destination = unique_archive_destination(&destination);
+            create_archive_from_sources_with_sink(&sources, &destination, Some(sink))?;
             Ok(Some(normalize_path(&destination.to_string_lossy())))
         }
     }

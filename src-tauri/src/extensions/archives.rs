@@ -33,10 +33,10 @@ fn extract_tar_from_reader<R: Read>(reader: R, dest_dir: &Path) -> Result<(), St
         .read_to_end(&mut archive_bytes)
         .map_err(|error| format!("Failed to read tar stream: {}", error))?;
 
-    let mut root_dir: Option<PathBuf> = None;
-    {
+    let root_dir: Option<PathBuf> = {
         let cursor = io::Cursor::new(&archive_bytes);
         let mut archive = tar::Archive::new(cursor);
+        let mut entry_meta = Vec::new();
         for entry_result in archive
             .entries()
             .map_err(|error| format!("Failed to read tar entries: {}", error))?
@@ -50,15 +50,14 @@ fn extract_tar_from_reader<R: Read>(reader: R, dest_dir: &Path) -> Result<(), St
             if !crate::archive::is_safe_archive_relative_path(&path) {
                 return Err("Tar contains unsafe path entry".to_string());
             }
-            let mut components = path.components();
-            if let Some(first) = components.next() {
-                if components.next().is_some() {
-                    root_dir = Some(PathBuf::from(first.as_os_str()));
-                    break;
-                }
-            }
+            entry_meta.push((path, entry.header().entry_type().is_dir()));
         }
-    }
+        crate::archive::find_common_single_root_dir(
+            entry_meta
+                .iter()
+                .map(|(path, is_dir)| (path.as_path(), *is_dir)),
+        )
+    };
 
     let cursor = io::Cursor::new(&archive_bytes);
     let mut archive = tar::Archive::new(cursor);
@@ -75,11 +74,15 @@ fn extract_tar_from_reader<R: Read>(reader: R, dest_dir: &Path) -> Result<(), St
         if !crate::archive::is_safe_archive_relative_path(&path) {
             return Err("Tar contains unsafe path entry".to_string());
         }
+        let normalized_path = crate::archive::normalize_archive_relative_path(&path);
 
         let relative_path = if let Some(root) = &root_dir {
-            path.strip_prefix(root).unwrap_or(&path).to_path_buf()
+            normalized_path
+                .strip_prefix(root)
+                .unwrap_or(&normalized_path)
+                .to_path_buf()
         } else {
-            path.clone()
+            normalized_path
         };
 
         if relative_path.as_os_str().is_empty() {
@@ -134,7 +137,7 @@ pub fn extract_archive(
 
     match format {
         ArchiveFormat::Zip => {
-            crate::archive::extract_zip_to_directory(archive_path, dest_dir, None, None)
+            crate::archive::extract_zip_to_directory_stripping_common_root(archive_path, dest_dir)
         }
         ArchiveFormat::TarXz => {
             let file = fs::File::open(archive_path)

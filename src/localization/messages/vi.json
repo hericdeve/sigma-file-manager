@@ -1028,7 +1028,13 @@
           "european": "Châu Âu"
         },
         "extract": "Giải nén"
-      }
+      },
+      "tarGzFilterName": "Tar Gzip archive",
+      "tarXzFilterName": "Tar XZ archive",
+      "tarBz2FilterName": "Tar Bzip2 archive",
+      "tarFilterName": "Tar archive",
+      "sevenZipFilterName": "7-Zip archive",
+      "allArchivesFilterName": "All supported archives"
     },
     "kind": "Loại",
     "links": "Liên kết",

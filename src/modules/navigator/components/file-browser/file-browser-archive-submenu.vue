@@ -21,6 +21,7 @@ import { FILE_BROWSER_CONTEXT_KEY } from './composables/use-file-browser-context
 import { useArchiveJobsStore } from '@/stores/runtime/archive-jobs';
 import { translateArchiveErrorMessage } from '@/utils/translate-archive-error-message';
 import normalizePath, { getParentPath } from '@/utils/normalize-path';
+import { isSupportedArchiveFileName, getArchiveStem } from '@/utils/archive-formats';
 
 const props = defineProps<{
   selectedEntries: DirEntry[];
@@ -75,7 +76,7 @@ const extractHereDestination = computed(() => {
   return parentDirectoryOfEntry(firstEntry);
 });
 
-const zipArchiveEntry = computed(() => {
+const archiveEntry = computed(() => {
   if (props.selectedEntries.length !== 1) {
     return null;
   }
@@ -86,16 +87,14 @@ const zipArchiveEntry = computed(() => {
     return null;
   }
 
-  const extension = (entry.ext ?? '').toLowerCase();
-
-  if (extension !== 'zip') {
+  if (!isSupportedArchiveFileName(entry.name)) {
     return null;
   }
 
   return entry;
 });
 
-const showExtractSubmenu = computed(() => zipArchiveEntry.value !== null);
+const showExtractSubmenu = computed(() => archiveEntry.value !== null);
 
 const showCompressSubmenu = computed(() => {
   if (props.selectedEntries.length === 0) {
@@ -105,7 +104,7 @@ const showCompressSubmenu = computed(() => {
   if (props.selectedEntries.length === 1) {
     const only = props.selectedEntries[0];
 
-    if (!only.is_dir && (only.ext ?? '').toLowerCase() === 'zip') {
+    if (!only.is_dir && isSupportedArchiveFileName(only.name)) {
       return false;
     }
   }
@@ -114,19 +113,13 @@ const showCompressSubmenu = computed(() => {
 });
 
 const archiveStemForExtractLabel = computed(() => {
-  const entry = zipArchiveEntry.value;
+  const entry = archiveEntry.value;
 
   if (!entry) {
     return '';
   }
 
-  const name = entry.name;
-
-  if (name.toLowerCase().endsWith('.zip')) {
-    return name.slice(0, -4);
-  }
-
-  return name;
+  return getArchiveStem(entry.name);
 });
 
 const quickCompressZipFileName = computed(() => {
@@ -234,14 +227,14 @@ async function resolveArchiveOptions(archivePath: string): Promise<{
 }
 
 async function handleExtractHere() {
-  const archiveEntry = zipArchiveEntry.value;
+  const selectedArchive = archiveEntry.value;
   const destination = extractHereDestination.value;
 
-  if (!archiveEntry || !destination) {
+  if (!selectedArchive || !destination) {
     return;
   }
 
-  const opts = await resolveArchiveOptions(archiveEntry.path);
+  const opts = await resolveArchiveOptions(selectedArchive.path);
 
   if (opts === null) {
     return;
@@ -250,24 +243,24 @@ async function handleExtractHere() {
   await startArchiveJob(
     {
       kind: 'extractHere',
-      archivePath: archiveEntry.path,
+      archivePath: selectedArchive.path,
       destinationDir: destination,
       password: opts.password,
       encoding: opts.encoding,
     },
     t('fileBrowser.archive.extractHere'),
-    archiveEntry.name,
+    selectedArchive.name,
   );
 }
 
 async function handleExtractToNamedFolder() {
-  const archiveEntry = zipArchiveEntry.value;
+  const selectedArchive = archiveEntry.value;
 
-  if (!archiveEntry) {
+  if (!selectedArchive) {
     return;
   }
 
-  const opts = await resolveArchiveOptions(archiveEntry.path);
+  const opts = await resolveArchiveOptions(selectedArchive.path);
 
   if (opts === null) {
     return;
@@ -276,25 +269,25 @@ async function handleExtractToNamedFolder() {
   await startArchiveJob(
     {
       kind: 'extractToNamedFolder',
-      archivePath: archiveEntry.path,
+      archivePath: selectedArchive.path,
       password: opts.password,
       encoding: opts.encoding,
     },
     t('fileBrowser.archive.extractToNamedFolder', {
       folderName: `${archiveStemForExtractLabel.value}/`,
     }),
-    archiveEntry.name,
+    selectedArchive.name,
   );
 }
 
 async function handleExtractToPicker() {
-  const archiveEntry = zipArchiveEntry.value;
+  const selectedArchive = archiveEntry.value;
 
-  if (!archiveEntry) {
+  if (!selectedArchive) {
     return;
   }
 
-  const opts = await resolveArchiveOptions(archiveEntry.path);
+  const opts = await resolveArchiveOptions(selectedArchive.path);
 
   if (opts === null) {
     return;
@@ -319,13 +312,13 @@ async function handleExtractToPicker() {
   await startArchiveJob(
     {
       kind: 'extractHere',
-      archivePath: archiveEntry.path,
+      archivePath: selectedArchive.path,
       destinationDir,
       password: opts.password,
       encoding: opts.encoding,
     },
     t('fileBrowser.archive.extractToPicker'),
-    archiveEntry.name,
+    selectedArchive.name,
   );
 }
 
@@ -370,6 +363,26 @@ async function handleCompressWithDialog() {
       {
         name: t('fileBrowser.archive.zipFilterName'),
         extensions: ['zip'],
+      },
+      {
+        name: t('fileBrowser.archive.tarGzFilterName'),
+        extensions: ['tar.gz', 'tgz'],
+      },
+      {
+        name: t('fileBrowser.archive.tarXzFilterName'),
+        extensions: ['tar.xz', 'txz'],
+      },
+      {
+        name: t('fileBrowser.archive.tarBz2FilterName'),
+        extensions: ['tar.bz2', 'tbz2'],
+      },
+      {
+        name: t('fileBrowser.archive.tarFilterName'),
+        extensions: ['tar'],
+      },
+      {
+        name: t('fileBrowser.archive.sevenZipFilterName'),
+        extensions: ['7z'],
       },
     ],
   });

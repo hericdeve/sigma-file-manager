@@ -153,7 +153,7 @@ pub async fn download_extension(
         )
         .await?;
 
-        crate::archive::extract_zip_to_directory(&zip_path, &staging_dir, None, None)?;
+        crate::archive::extract_zip_to_directory_stripping_common_root(&zip_path, &staging_dir)?;
 
         terminate_all_extension_processes(&extension_id);
         replace_extension_dir(&staging_dir, &extension_dir)

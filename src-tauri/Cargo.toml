@@ -78,6 +78,8 @@ globset = "0.4.18"
 encoding_rs = "0.8"
 dunce = "1"
 arboard = "3.6.1"
+sevenz-rust = { version = "0.6", features = ["compress", "aes256"] }
+bzip2 = "0.6"
 
 # TODO: Remove this patch once drag-rs ships a fix for network-path outbound drag on Windows.
 # Upstream: https://github.com/crabnebula-dev/drag-rs/issues/72

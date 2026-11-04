@@ -1028,7 +1028,13 @@
           "european": "欧洲"
         },
         "extract": "解压"
-      }
+      },
+      "tarGzFilterName": "Tar Gzip archive",
+      "tarXzFilterName": "Tar XZ archive",
+      "tarBz2FilterName": "Tar Bzip2 archive",
+      "tarFilterName": "Tar archive",
+      "sevenZipFilterName": "7-Zip archive",
+      "allArchivesFilterName": "All supported archives"
     },
     "kind": "类型",
     "links": "链接数",

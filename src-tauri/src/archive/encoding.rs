@@ -124,11 +124,9 @@ pub fn decode_zip_entry_path_str(raw: &[u8], encoding: &str) -> Result<String, S
     Ok(cleaned.to_string())
 }
 
-#[tauri::command]
-pub fn check_archive(archive_path: String) -> Result<ArchiveCheckResult, String> {
-    let path = PathBuf::from(normalize_path(&archive_path));
+fn check_zip_archive(path: &PathBuf) -> Result<ArchiveCheckResult, String> {
     let file =
-        fs::File::open(&path).map_err(|error| format!("Failed to open archive: {}", error))?;
+        fs::File::open(path).map_err(|error| format!("Failed to open archive: {}", error))?;
     let mut archive =
         ZipArchive::new(file).map_err(|error| format!("Failed to read archive: {}", error))?;
 
@@ -182,6 +180,56 @@ pub fn check_archive(archive_path: String) -> Result<ArchiveCheckResult, String>
         encoding_undetermined,
         detected_encoding,
     })
+}
+
+fn check_sevenz_archive(path: &PathBuf) -> Result<ArchiveCheckResult, String> {
+    let mut file =
+        fs::File::open(path).map_err(|error| format!("Failed to open archive: {}", error))?;
+    let len = file
+        .metadata()
+        .map_err(|error| format!("Failed to inspect archive: {}", error))?
+        .len();
+
+    match sevenz_rust::Archive::read(&mut file, len, &[]) {
+        Ok(archive) => {
+            let encrypted = archive.folders.iter().any(|f| {
+                f.coders.iter().any(|c| {
+                    c.decompression_method_id() == sevenz_rust::SevenZMethod::ID_AES256SHA256
+                })
+            });
+            Ok(ArchiveCheckResult {
+                encrypted,
+                encoding_undetermined: false,
+                detected_encoding: None,
+            })
+        }
+        Err(sevenz_rust::Error::PasswordRequired) => Ok(ArchiveCheckResult {
+            encrypted: true,
+            encoding_undetermined: false,
+            detected_encoding: None,
+        }),
+        Err(error) => Err(format!("Failed to read 7z archive: {}", error)),
+    }
+}
+
+#[tauri::command]
+pub fn check_archive(archive_path: String) -> Result<ArchiveCheckResult, String> {
+    let path = PathBuf::from(normalize_path(&archive_path));
+    let format = super::format::ArchiveFormat::from_path(&path)
+        .unwrap_or(super::format::ArchiveFormat::Zip);
+
+    match format {
+        super::format::ArchiveFormat::Zip => check_zip_archive(&path),
+        super::format::ArchiveFormat::SevenZip => check_sevenz_archive(&path),
+        super::format::ArchiveFormat::Tar
+        | super::format::ArchiveFormat::TarGz
+        | super::format::ArchiveFormat::TarXz
+        | super::format::ArchiveFormat::TarBz2 => Ok(ArchiveCheckResult {
+            encrypted: false,
+            encoding_undetermined: false,
+            detected_encoding: None,
+        }),
+    }
 }
 
 #[cfg(test)]
